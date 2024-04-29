@@ -64,7 +64,6 @@ listeg suptete(listeg lst)
 		exit(1);
 	}
 	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
-	free(lst->val);
 	free(lst);
 
 	return apres;
