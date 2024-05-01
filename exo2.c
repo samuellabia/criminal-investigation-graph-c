@@ -66,8 +66,6 @@ listeg suptete(listeg lst)
 	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
     //free(lst->val);
 	free(lst);
-    
-
 	return apres;
 }
 
@@ -172,9 +170,7 @@ int main() {
 }
 */
 
-
 //EXO3
-
 typedef enum {
 	FRERE = 2, COUSIN, PARENT, ONCLE, EPOUX, AMI, VIT, CONNAIT,
 	CHEF, COLLEGUE, LOCATAIRE, TRAVAILLE, PROPRIETAIRE, SITUE, DECOUVERT
@@ -207,7 +203,7 @@ typedef struct s_arc {
 } *Arc;
 
 typedef struct s_relations {
-    listeg lsommets;
+    listeg lnoeuds;
 }*Relations;
 
 
@@ -223,8 +219,8 @@ Entite creerEntite(char *s, etype e)
 	}
 
 	nouv->ident=e;
-	strncpy(nouv->nom,s,LONG_NOM_MAX-1);//
-	nouv->nom[LONG_NOM_MAX]='\0'; //on le termine avec le caractère de fin de chaine
+	strcpy(nouv->nom,s);//
+	//nouv->nom[LONG_NOM_MAX]='\0'; //on le termine avec le caractère de fin de chaine
 	return nouv;
 }
 
@@ -237,15 +233,16 @@ Sommet nouvSommet(Entite e)
         fprintf(stderr, "Erreur d'allocation mémoire pour Sommet\n");
         exit(EXIT_FAILURE);
     }
-	//s->larcs=NULL; on initialise ses pointeus à NULL
+	//s->larcs=NULL; on initialise ses pointeurs à NULL
 	s->x=e;
 	return s;
 
 }
 
 
-Arc nouvArc(Entite e, rtype type)
+Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt , ici c'est plutot l'entité qui se greffe en queslque sorte au sommet quui a déjà une entité quoi
 {
+	//on crée juste la boite qui contient l'arc
 	Arc a= (Arc)calloc(1,sizeof(struct s_arc));
 	if (!a) {
         fprintf(stderr, "Erreur d'allocation mémoire pour Arc\n");
@@ -256,23 +253,70 @@ Arc nouvArc(Entite e, rtype type)
 	return a;
 }
 
+
+
 void relationInit(Relations *g)
-{
-	*g=(Relations)calloc(1,sizeof(struct s_relations));
+    {
 
-	if (!g) {
-        fprintf(stderr, "Erreur d'allocation mémoire pour la relation\n");
-        exit(EXIT_FAILURE);
-    }
+        *g=(Relations)calloc(1,sizeof(struct s_relations));
 
-	//(*g)->lsommets=NULL; on initialise sa liste de sommmets
+        if (!*g) {
+            fprintf(stderr, "Erreur d'allocation mémoire pour la relation\n");
+            exit(EXIT_FAILURE);
+        }
 
 }
 
 void relationFree(Relations *g)
 {
-	//j'ai fait un calloc pour (*g), donc 
-	free(*g);
+	//détuire du plus petit au plus grand
+
+	//donc détuire la liste d'arcs de chaque sommet,ainsi une boucle pour chaque sommet
+	while((*g)->lnoeuds!=NULL){ //tant qu'il y a encore des sommets
+	
+		listeg tmp1 =(*g)->lnoeuds; //tmp pointe vers le sommet de la liste
+
+		Sommet sommet=((Sommet)(tmp1->val));//on arrive au sommet
+
+		//on doit libérer les entités , les arcs et ce meme sommet à la fin
+
+		/*ENTITES*/
+
+		//celle du sommet elle-meme
+		free(sommet->x);
+
+		//or le sommet a  une liste d'arcs ,on devra la détruire , mais avant, détruisons les entités et les arcs
+
+		while(sommet->larcs!=NULL){ //on parccourt cette liste
+
+		//on ne veut pas non plus changer le sommet , donc on crée un tampon
+
+			listeg tmp2=sommet->larcs;
+			//free entite d'abord
+
+			Arc arc=(Arc)(tmp2->val);
+
+			Entite entite=(Entite)arc->x;
+
+			free(entite);
+			free(arc);
+
+			tmp2=tmp2->suiv;
+		}
+		//pour chaque sommet on détruit sa liste d'arcs après
+
+		detruire(sommet->larcs);
+		
+		//on détruit les entités, les arcs et les sommets
+		//on détuit l'entité de chaque sommet
+
+//(*g)->lnoeuds->val on est au 1er sommet
+	tmp1=tmp1->suiv; //on passe au sommet suivant
+	}
+
+	detruire((*g)->lnoeuds); //on détruit la liste de noeuds une fois qu'on a libéré tus l'espace sommet arc et entite
+	//on détruit enfin le pointeur
+	free(*g); //car on a effectué un malloc avec *g;
 }
 
 
@@ -287,13 +331,13 @@ int compEntite(void *e, void *string)
 
 int compSommet(void *s, void *string)
 {
-	char* chaine=((Sommet)s)->x->nom;
+	char* chaine=(((Sommet)s)->x)->nom;
 	return strcmp(chaine,(char*)string);
 }
 
 int compArc(void *a, void *string)
 {
-	char* chaine=((Arc)a)->x->nom;
+	char* chaine=(((Arc)a)->x)->nom;
 	return strcmp(chaine,(char*)string);
 }
 
@@ -309,7 +353,7 @@ void adjEntite(Relations g, char *nom, etype t)
 
 		//rechercher cet élement
 
-		trouve=rech(g->lsommets,nom,compEntite); //on recherche l'élément dans la liste de sommets
+		trouve=rech(g->lnoeuds,nom,compEntite); //on recherche l'élément dans la liste de sommets
 
 		if (!trouve){
 			Entite e=creerEntite(nom,t); //o crée l'entité;
@@ -325,9 +369,7 @@ void adjEntite(Relations g, char *nom, etype t)
 				exit(1);
 			}
 			noeud->val=s;
-			g->lsommets=adjtete(g->lsommets,(void*)noeud);
-
-			//noeud->suiv=NULL;
+			g->lnoeuds=adjtete(g->lnoeuds,(void*)noeud);
 	}
 
 	}
@@ -341,21 +383,45 @@ void adjEntite(Relations g, char *nom, etype t)
 //                p.ex si x est de type OBJET, id ne peut pas etre une relation de parente
 // PRE CONDITION: strcmp(nom1,nom2)!=0
 
+
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
-
+    //on aurait du commparer les arcs plutot
 	//on les recherche d'abord
-	listeg trouve1=rech(g->lsommets,(void*) nom1,compEntite);
-	listeg trouve2=rech(g->lsommets,(void*) nom2,compEntite);
-	
 
-	if (trouve1!=NULL && trouve2!=NULL){
+	listeg trouve1=rech(g->lnoeuds,(void*) nom1,compEntite); //on vérifie q'ils existent en tant qu'entité
+
+    if (trouve1!=NULL){
+        listeg trouve2=rech(g->lnoeuds,(void*)nom2,compArc);
+
+        if (trouve2!=NULL){
+            ((Arc)(trouve1->val))->t=id; //on met la relation à jour
+        }
+
+        else{
+
+
+        }
+    }
+}
+	//listeg trouve2=rech(g->lsommets,(void*) nom2,compEntite);
+
+    //on vérifie qu'ils existent en tant qu'arcs
+
+    
+	
+/*
+	if (trouve1!=NULL && trouve2!=NULL){ //aucuun risque de caster car on suppose que les entités sont uniques , donc trouve1 et trouve2 auront au max 1 élément
 		//si trouvé on met à jour la relation,
-		((Arc)(trouve1->val))->t=id;
+		
 
 	}
 
 	else if (trouve1==NULL && trouve2==NULL){
+
+
+
+    
 
         //betise sur betise 
 		//sinon on crée un arc avec l nom2
@@ -366,7 +432,7 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 
 
 	}
-}
+}*/
 
 
 //main
@@ -396,4 +462,6 @@ int main()
 	adjRelation(r, tabe[5], tabe[8], LOCATAIRE);
 	adjRelation(r, tabe[7], tabe[8], DECOUVERT);
 	adjRelation(r, tabe[8], tabe[9], SITUE);
+
+	relationFree(&r);
 }
