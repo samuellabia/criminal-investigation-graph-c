@@ -432,6 +432,18 @@ int main()
 ////////////////////////////////////////
 // Exercice 4: Explorer les relations entre personnes
 
+//aux
+Sommet trouveOuNULLSommet(Relations g, char* x) {
+    if (g == NULL || g->lnoeuds == NULL) {
+        fprintf(stderr, "Le graphe est vide\n");
+        return NULL;
+    }
+
+    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compEntite);
+    return (Sommet)trouve->val;
+}
+
+
 
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
@@ -440,15 +452,15 @@ listeg en_relation(Relations g, char *x)
 		exit(1);
 	}
 	//caster x en void
-	struct s_node* sommetTrouve=listegnouv();
-	sommetTrouve=rech(g->lnoeuds,(void*)x,compEntite);//on cherche x dans la liste il n
-	if (sommetTrouve==NULL){
-		fprintf(stderr,"pas de sommet ayant comme nom x dans ce graphe\n");
+	//struct s_node* sommetTrouve=listegnouv();
+	Sommet sommetX=trouveOuNULLSommet(g,x);//on cherche x dans la liste il n
+	if (sommetX==NULL){
+		fprintf(stderr,"pas de sommet ayant comme nom %s dans ce graphe\n",x);
 		exit(1);
 	}
 
-	Sommet sommet=sommetTrouve->val;
-	return sommet->larcs;
+	// Retourner la liste des arêtes (relations) associées à l'entité x
+	return sommetX->larcs;
 }
 
 //auxiliaire
@@ -477,15 +489,7 @@ bool existeRelation(Relations g,char* x,char* y){
 
 //auxiliaire
 
-Sommet trouveOuNULLSommet(Relations g, char* x) {
-    if (g == NULL || g->lnoeuds == NULL) {
-        fprintf(stderr, "Le graphe est vide\n");
-        return NULL;
-    }
 
-    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compSommet);
-    return (Sommet)trouve;
-}
 
 /*
 bool existesommet(Relations g,char* x){
@@ -619,6 +623,25 @@ int main() {
     return 0;
 }*/
 
+
+//DEBOGAGE 
+
+void afficherEntites(Relations g) {
+    if (g == NULL || g->lnoeuds == NULL) {
+        printf("Le graphe est vide.\n");
+        return;
+    }
+
+    printf("Entités présentes dans le graphe :\n");
+    struct s_node* noeud = g->lnoeuds;
+    while (noeud != NULL) {
+        Sommet sommet = (Sommet)noeud->val;
+        printf("- %s\n", sommet->x->nom);
+        noeud = noeud->suiv;
+    }
+}
+
+
 int main() {
     // Initialisation du graphe
     Relations r;
@@ -633,6 +656,8 @@ int main() {
     adjRelation(r, "Alice", "Bob", AMI);
     adjRelation(r, "Alice", "Paris", VIT);
     adjRelation(r, "Bob", "Paris", SITUE);
+
+	afficherEntites(r);
 
     // Recherche des entités en relation avec "Alice"
     printf("Entités en relation avec Alice :\n");
