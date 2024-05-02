@@ -277,13 +277,12 @@ void relationFree(Relations *g){
     *g = NULL;
 }
 
-
 //3.3 les comparaisons
+
 int compEntite(void *e, void *string)
 {
 	//on caste d'abord e
 	char* chaine=((Entite)e)->nom;
-
 	return strcmp(chaine,(char*)string); //on doit aussi caster string en char*
 }
 
@@ -296,7 +295,16 @@ int compSommet(void *s, void *string)
 
 int compArc(void *a, void *string)
 {
-	char* chaine=(((Arc)a)->x)->nom;
+	if (a == NULL || string == NULL) {
+        // cas ou pointeurs null
+		exit(1);
+    }
+    Arc arc = (Arc)a;
+    if (arc->x == NULL || arc->x->nom == NULL) {
+        //cas où les pointeurs dans la structure Arc sont nuls
+		exit(1);
+    }
+	char* chaine=(arc->x)->nom;
 	return strcmp(chaine,(char*)string);
 }
 
@@ -441,35 +449,35 @@ bool se_connaissent_peutetre(Relations g, char *x, char *y)
 
 
 
-int main(){
-	
-Arc arc1 = nouvArc(creerEntite("Entite1", OBJET), PARENT);
-Arc arc2 = nouvArc(creerEntite("Entite2", PERSONNE), AMI);
-Arc arc3 = nouvArc(creerEntite("Entite3", ADRESSE), SITUE);
+/* test qui n'a pas marché car j'ai essayé compareArc avec des types différents du nom sinon tut va bien"
+int main() {
+    // Initialisation du graphe
+    Relations r;
+    relationInit(&r);
 
-// Liste d'arcs
-listeg listeArcs = listegnouv();
-listeArcs = adjtete(listeArcs, arc1);
-listeArcs = adjtete(listeArcs, arc2);
-listeArcs = adjtete(listeArcs, arc3);
+    // Ajout des entités
+    adjEntite(r, "Alice", PERSONNE);
+    adjEntite(r, "Bob", PERSONNE);
+    adjEntite(r, "Paris", VILLE);
 
-// Recherche d'un arc avec un type spécifique
-listeg resultat = rech(listeArcs, (void*) PARENT, compArc);
+    // Ajout des relations
+    adjRelation(r, "Alice", "Bob", AMI);
+    adjRelation(r, "Alice", "Paris", VIT);
+    adjRelation(r, "Bob", "Paris", SITUE);
 
-// Affichage des résultats
-while (resultat != NULL) {
-    Arc arc = (Arc) resultat->val;
-    printf("Arc trouvé: Type %d, Entité: %s\n", arc->t, arc->x->nom);
-    resultat = resultat->suiv;
-}
+    // Test de recherche d'arcs avec un type spécifique
+    printf("Recherche des relations de type AMI :\n");
+    listeg resultat = rech(r->lnoeuds, (void*)AMI, compArc); //tous les arcsayant la relation ami
+    while (resultat != NULL) {
+        Arc arc = (Arc)resultat->val;
+        printf("Relation trouvée: Type %d, Entité: %s\n", arc->t, arc->x->nom);
+        resultat = resultat->suiv;
+    }
 
-free(arc1->x);
-free(arc2->x);
-free(arc3->x);
+    // Libération de la mémoire
+    relationFree(&r);
 
-free(arc1);
-free(arc2);
-free(arc3);
+    return 0;
+}*/
 
-}
 
