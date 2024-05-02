@@ -327,17 +327,23 @@ int compSommet(void *s, void *string)
 
 int compArc(void *a, void *string)
 {
-	if (a == NULL || string == NULL) {
-        // cas ou pointeurs null
+	if (a == NULL) {
+        fprintf(stderr,"Erreur : Pointeur  a est nul.\n");
 		exit(1);
     }
-    Arc arc = (Arc)a;
-    if (arc->x == NULL || arc->x->nom == NULL) {
+    if (((Arc)a)->x== NULL || (((Arc)a)->x)->nom == NULL) {
         //cas où les pointeurs dans la structure Arc sont nuls
+		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
 		exit(1);
     }
+
+	if (string==NULL){
+		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
+		exit(1);
+
+	}
 	char chaine[LONG_NOM_MAX];
-	strcpy(chaine,(arc->x)->nom);
+	strcpy(chaine,((Arc)a)->x->nom);
 	return strcmp(chaine,(char*)string);
 }
 
@@ -371,6 +377,7 @@ void adjEntite(Relations g, char *nom, etype t)
 //                p.ex si x est de type OBJET, id ne peut pas etre une relation de parente
 // PRE CONDITION: strcmp(nom1,nom2)!=0
 
+
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
     // Recherche des entités
@@ -386,19 +393,47 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     Sommet sommet1 = (Sommet)trouve1->val;
     listeg arcsommet1 = sommet1->larcs;
 
-    while(arcsommet1 != NULL){
-        Arc arc = (Arc)arcsommet1->val;
-        if(arc->x == trouve2->val){
+
+	Sommet sommet2=(Sommet)trouve2->val;
+	listeg arcsommet2 = sommet2->larcs;
+
+
+	//on recherche chacune des entités dansn l'autre
+
+	//listeg trouveNom1dansNom2=rech(sommet2->larcs,)
+
+
+
+
+    while(arcsommet1 != NULL){ //onparcourt la liste d'arcs de sommet1
+        Arc arcNom1 = (Arc)arcsommet1->val;
+        if(strcmp(arcNom1->x->nom,sommet1->x->nom)==0){ //si son nom est égal au 
             // Si un arc existe déjà, on met à jour le type de la relation
-            arc->t = id;
+            arcNom1->t = id;
             return;
         }
         arcsommet1 = arcsommet1->suiv;
     }
 
     // Si aucun arc n'existe, on en crée un nouveau
-    Arc newArc = nouvArc((Entite)trouve2->val, id);
-    sommet1->larcs = adjtete(sommet1->larcs, newArc);
+    Arc newArcsommet1 = nouvArc((Entite)trouve2->val, id);
+    sommet1->larcs = adjtete(sommet1->larcs, newArcsommet1);
+
+
+	while(arcsommet2 != NULL){
+        Arc arcNom2 = (Arc)arcsommet2->val;
+        if(strcmp(arcNom2->x->nom,sommet1->x->nom)==0){
+            // Si un arc existe déjà, on met à jour le type de la relation
+            arcNom2->t = id;
+            return;
+        }
+        arcsommet2 = arcsommet2->suiv; //on passe au suivant dans la liste d'arc
+    }
+
+    // Si aucun arc n'existe, on en crée un nouveau
+    Arc newArcsommet2 = nouvArc((Entite)trouve1->val, id);
+    sommet2->larcs = adjtete(sommet2->larcs, newArcsommet2);
+
 }
 
 /*
@@ -489,19 +524,6 @@ listeg en_relation(Relations g, char *x)
 
 //auxiliaire
 bool existeRelation(Relations g,char* x,char* y){
-	//y est trouve dans un arc de x et x est trouvé dans un arc de y 
-
-	//vérifier que x et y existent dans le graphe
-	/*struct s_node* trouvex= rech(g->lnoeuds,(void*)x,compSommet);
-	struct s_node* trouvey= rech(g->lnoeuds,(void*)y,compSommet);
-
-	if (trouvex==NULL || trouvey==NULL){
-		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?\n");
-		exit(1);
-	}
-
-	Sommet sommetX=trouvex->val;
-	Sommet sommetY=trouvey->val;*/
 
 	Sommet sommetX=trouveOuNULLSommet(g,x); //on cherche x et y 
 	Sommet sommetY=trouveOuNULLSommet(g,y);
