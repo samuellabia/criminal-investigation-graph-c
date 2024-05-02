@@ -436,11 +436,18 @@ int main()
 Sommet trouveOuNULLSommet(Relations g, char* x) {
     if (g == NULL || g->lnoeuds == NULL) {
         fprintf(stderr, "Le graphe est vide\n");
-        return NULL;
+        exit(1);
     }
-
     struct s_node* trouve = rech(g->lnoeuds, (void*)x, compEntite);
-    return (Sommet)trouve->val;
+	if (trouve==NULL){
+		printf("Le sommet ne fait pas partie du graphe\n");
+		return NULL;
+	}
+	else{
+		return (Sommet)trouve->val;
+
+	}
+    
 }
 
 
