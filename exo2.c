@@ -471,7 +471,6 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
         exit(1);
     }
     listeg trouve = rech(g->lnoeuds, (void*)x, compSommet);
-	//soit rech a un probleme soit compEntite
 	if (trouve==NULL){
 		fprintf(stderr,"Le sommet %s ne fait pas partie du graphe\n",x);
 		return NULL;
@@ -574,11 +573,10 @@ Sommet trouveSommet(Relations g, char* x){
 listeg chemin2(Relations g, char *x, char *y)
 {
 	if (g==NULL || g->lnoeuds==NULL){
-		fprintf(stderr,"Les entités n'existent pas");
+		fprintf(stderr,"Le graphe est vide");
 		exit(1);
 		
 	}
-
 	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
 
 	//trouver x et y dans le graphe
@@ -603,20 +601,21 @@ listeg chemin2(Relations g, char *x, char *y)
 		
 	}
 	//on parcuourt le sommets
-	while(g->lnoeuds!=NULL){
+	listeg nodes=g->lnoeuds;
+	while(nodes!=NULL){
 		//on ajoute les entités et entités avec val
 		struct s_node* noeudZ=g->lnoeuds;
 		Sommet sommetZ=noeudZ->val;
 		Entite entiteZ=sommetZ->x;
-		if (sommetZ!=sommetY && sommetZ!=sommetX){ //z différent de x et de y
+
+		if (strcmp(entiteZ->nom,x)!=0 && strcmp(entiteZ->nom,y)!=0){ //z différent de x et de y
 			if(existeRelation(g,x,sommetZ->x->nom) && existeRelation(g,y,sommetZ->x->nom)){
 				resultat=adjtete(resultat,entiteZ);
 
 			}
 		}
-
 		//on passe au noeud suivant
-		g->lnoeuds=g->lnoeuds->suiv;
+		nodes=nodes->suiv;
 	}
 	return resultat; //on renvoie la liste
 }
