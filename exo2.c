@@ -513,10 +513,18 @@ bool existeRelation(Relations g,char* x,char* y){
 	}
 	//sommetX->larcs->val; //arc
 	listeg xdansy=rech(sommetY->larcs,(void*)x,compArc);
-	listeg ydansx=rech(sommetX->larcs,(void*)y,compArc);
-	//vérifier si y est dans un arc de X ou X est dans unn arc de y 
+	if (xdansy == NULL) {
+        printf("L'entité %s n'est pas trouvée dans un arc de %s.\n", x, y);
+        return false;
+    }
 
-	return (xdansy!=NULL && ydansx!=NULL);
+	listeg ydansx=rech(sommetX->larcs,(void*)y,compArc);
+	if (ydansx == NULL) {
+        printf("L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
+        return false;
+    }
+
+	return true;
 }
 
 //auxiliaire
@@ -692,7 +700,7 @@ int main() {
     // Ajout des entités
     adjEntite(r, "Alice", PERSONNE);
     adjEntite(r, "Bob", PERSONNE);
-	adjEntite(r, "Alice", PERSONNE);
+	//adjEntite(r, "Alice", PERSONNE);
     adjEntite(r, "Paris", VILLE);
 
     // Ajout des relations
@@ -734,6 +742,9 @@ int main() {
         printf("Chemin trouvé: Entité: %s\n", sommet->x->nom);
         chemins = chemins->suiv;
     }
+	if(chemins==NULL){
+		printf("Chemin non trouvé\n"); //doit normalement donner BOB
+	}
 
     // Libération de la mémoire
     relationFree(&r);
