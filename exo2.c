@@ -439,6 +439,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
         exit(1);
     }
     struct s_node* trouve = rech(g->lnoeuds, (void*)x, compEntite);
+	//soit rech a un probleme soit compEntite
 	if (trouve==NULL){
 		printf("Le sommet ne fait pas partie du graphe\n");
 		return NULL;
@@ -657,6 +658,7 @@ int main() {
     // Ajout des entités
     adjEntite(r, "Alice", PERSONNE);
     adjEntite(r, "Bob", PERSONNE);
+	adjEntite(r, "Alice", PERSONNE);
     adjEntite(r, "Paris", VILLE);
 
     // Ajout des relations
