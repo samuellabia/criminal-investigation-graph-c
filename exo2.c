@@ -117,9 +117,8 @@ listeg rech(listeg lst,
 /*int comp(void *a, void *b) {
     return *(int*)a - *(int*)b;
 }
-*/
 
-/* TEST N1 QUI MARCHAIT
+ TEST N1 QUI MARCHAIT
 int main() {
     // Crée une nouvelle liste
     listeg lst = listegnouv();
@@ -336,25 +335,13 @@ void adjEntite(Relations g, char *nom, etype t)
 	if (g!=NULL){
 		
 		listeg trouve=listegnouv();
-
 		//rechercher cet élement
-
 		trouve=rech(g->lnoeuds,nom,compEntite); //on recherche l'élément dans la liste de sommets
 
 		if (!trouve){
 			Entite e=creerEntite(nom,t); //o crée l'entité;
 			//on crée le sommet
 			Sommet s=nouvSommet(e); //l'entité est rattachée au sommet
-
-			//ajouter ce sommet dans le graphe
-			//=> créer un struct snode
-
-			/*listeg noeud=(listeg)(calloc(1,sizeof(struct s_node))); //on crée le noeud qui le contiendra
-			if (noeud==NULL){
-				fprintf(stderr,"Erreur lors de la création du noeud sans adjEntite");
-				exit(1);
-			}*/
-			//noeud->val=s;
 			g->lnoeuds=adjtete(g->lnoeuds,(void*)s);
 	}
 	else{
@@ -367,7 +354,6 @@ void adjEntite(Relations g, char *nom, etype t)
 // PRE CONDITION: id doit �tre coh�rent avec les types des sommets correspondants � x et y
 //                p.ex si x est de type OBJET, id ne peut pas etre une relation de parente
 // PRE CONDITION: strcmp(nom1,nom2)!=0
-
 
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
