@@ -1,0 +1,124 @@
+/*void relationFree(Relations *g)
+{
+    while((*g)->lnoeuds!=NULL){ 
+        listeg tmp1 = (*g)->lnoeuds;
+        Sommet sommet1 = ((Sommet)(tmp1->val));
+
+//free l'entite du sommet
+		free((Entite)((Sommet)(*g)->lnoeuds->val)->x);
+
+        while(sommet1->larcs!=NULL){ 
+            listeg tmp2 = sommet1->larcs;
+            //Arc arc = (Arc)(tmp2->val);
+            //Entite entite = (Entite)arc->x;
+
+			free((Entite)((Arc)(((*g)->lnoeuds)->val))->x);
+			free(((Arc)(((*g)->lnoeuds)->val)));
+            //free(entite);
+            //free(arc);
+
+            sommet1->larcs = tmp2->suiv;
+            //free(tmp2);
+        }
+
+		detruire(((Sommet)(tmp1->val))->larcs); //o détruit la liste
+
+        (*g)->lnoeuds = tmp1->suiv;
+        free(tmp1);
+    }
+
+	detruire((*g)->lnoeuds);
+    free(*g); 
+}
+
+
+
+//MA VERSION
+
+void relationFree(Relations *g)
+{
+	//détuire du plus petit au plus grand
+
+	//donc détuire la liste d'arcs de chaque sommet,ainsi une boucle pour chaque sommet
+	while((*g)->lnoeuds!=NULL){ //tant qu'il y a encore des sommets
+	
+		listeg tmp1 =(*g)->lnoeuds; //tmp pointe vers le sommet de la liste
+
+		Sommet sommet=((Sommet)(tmp1->val));//on arrive au sommet
+
+		//on doit libérer les entités , les arcs et ce meme sommet à la fin
+
+		//ENTITES
+
+		//celle du sommet elle-meme
+		free(sommet->x); //1
+
+		//or le sommet a  une liste d'arcs ,on devra la détruire , mais avant, détruisons les entités et les arcs
+
+		while(sommet->larcs!=NULL){ //on parccourt cette liste
+
+		//on ne veut pas non plus changer le sommet , donc on crée un tampon
+
+			listeg tmp2=sommet->larcs;
+			//free entite d'abord
+
+			//Arc arc=(Arc)(tmp2->val);
+
+			//Entite entite=(Entite)arc->x;
+
+			free((Entite)((Arc)(((*g)->lnoeuds)->val))->x); //2
+			free(((Arc)(((*g)->lnoeuds)->val))); //3
+			tmp2=tmp2->suiv;
+		}
+		//pour chaque sommet on détruit sa liste d'arcs après
+
+		detruire(sommet->larcs);//4
+		
+		//on détruit les entités, les arcs et les sommets
+		//on détuit l'entité de chaque sommet
+
+//(*g)->lnoeuds->val on est au 1er sommet 
+	//on free le sommet courant
+	free(tmp1->suiv);//5
+	tmp1=tmp1->suiv; //on passe au sommet suivant
+	}
+
+
+	detruire((*g)->lnoeuds); //6 on détruit la liste de noeuds une fois qu'on a libéré tus l'espace sommet arc et entite
+	//on détruit enfin le pointeur
+	free(*g); //7 car on a effectué un malloc avec *g;
+}
+
+
+
+//VERSION DE CHATGPT
+
+void relationFree(Relations *g)
+{
+    while((*g)->lnoeuds!=NULL){ 
+        listeg tmp1 = (*g)->lnoeuds; 
+        Sommet sommet = ((Sommet)(tmp1->val));
+
+        while(sommet->larcs!=NULL){ 
+            listeg tmp2 = sommet->larcs;
+            Arc arc = (Arc)(tmp2->val);
+            Entite entite = (Entite)arc->x;
+
+            free(entite);
+            free(arc);
+
+            listeg nextArc = tmp2->suiv;
+            free(tmp2);
+            sommet->larcs = nextArc;
+        }
+
+        detruire(sommet->larcs);
+
+        listeg nextNode = tmp1->suiv;
+        free(tmp1);
+        (*g)->lnoeuds = nextNode;
+    }
+
+    free(*g); 
+}*/
+

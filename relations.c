@@ -9,6 +9,7 @@ typedef int bool;
 #include "stdio.h"
 #include "string.h"
 
+
 ////////////////////////////////////////
 // Exercice 1: Classement des Relations
 
@@ -17,10 +18,15 @@ typedef enum {
 	CHEF, COLLEGUE, LOCATAIRE, TRAVAILLE, PROPRIETAIRE, SITUE, DECOUVERT
 } rtype;
 
-bool est_lien_parente(rtype id) { return false; }
-bool est_lien_professionel(rtype id) { return false; }
-bool est_lien_connaissance(rtype id) { return false; }
-char* toStringRelation(rtype id) { return ""; }
+bool est_lien_parente(rtype id) { return (FRERE <=id && id<=EPOUX); }
+bool est_lien_professionel(rtype id) { return (id==CHEF || id==COLLEGUE); }
+bool est_lien_connaissance(rtype id) { return (id >= AMI && id <= CONNAIT);}
+char* toStringRelation(rtype id) {
+
+
+}
+
+
 
 ////////////////////////////////////////
 // Exercice 2: Liste de pointeurs
@@ -30,34 +36,90 @@ typedef struct s_node {
 	struct s_node *suiv;
 } *listeg;
 
-listeg listegnouv() { return NULL; }
+listeg listegnouv() {
+	return NULL; 
+}
+
 listeg adjtete(listeg lst, void *x)
 {
-	return lst;
+	listeg tete=(listeg)calloc(1,sizeof(struct s_node));
+	if (tete==NULL){
+		fprintf(stderr, "Erreur d'allocation de mémoire.\n");
+        exit(EXIT_FAILURE);
+
+	}
+	tete->val=x;
+	tete->suiv=lst; //la tete  a été rattachée à la liste
+	return tete;
 }
+
+
 listeg adjqueue(listeg lst, void *x)
 {
+	listeg queue=(listeg) calloc(1,sizeof(struct s_node));
+	if (queue==NULL){
+		fprintf(stderr, "Erreur d'allocation de mémoire.\n");
+        exit(EXIT_FAILURE);
+	}
+	if (lst == NULL) {
+        return queue;  // Si la liste est vide, le nouvel élément est la liste
+    }
+
+	listeg copy=lst;
+	while(lst->suiv!=NULL){
+		copy=copy->suiv; //on parcourt la liste jusqu'à la fin
+	}
+	copy->suiv=queue;
+
 	return lst;
 }
+
+
 listeg suptete(listeg lst)
 {
-	return lst;
+	if (lst==NULL){
+		exit(1);
+	}
+	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
+	free(lst->val);
+	free(lst);
+
+	return apres;
 }
 
 void *tete(listeg lst)
 {
-	return NULL;
+	return lst->val; //on renvoie donc la valeur de la tete ici
 }
+
 int longueur(listeg lst)
 {
-	return -1;
+
+	int compt=0; //compt=-1 ? 
+
+	if (lst !=NULL){
+		compt=1; //initalisé à un car la tete y est déjà 
+		while(lst->suiv!=NULL){
+			compt++;
+		}
+
+	}
+	return compt;
+	//return -1; donc quand vide pas de souci
 }
 bool estvide(listeg lst)
 {
-	return false;
+	return lst==NULL;
 }
 void detruire(listeg lst)
 {
+	///n détuit à chaqe fois l'élémn d'avant
+	listeg tmp=lst->suiv; //on définit un tampon
+
+
+
+
+
 }
 listeg rech(listeg lst, void *x, int(*comp)(void *, void *))
 {
@@ -73,6 +135,8 @@ typedef struct s_entite {
 	char nom[LONG_NOM_MAX]; // le nom de l�entit� p.ex � Peugeot 106 �
 	etype ident; // l�identifiant associ�, p.ex OBJET
 } *Entite;
+
+
 //3.1 les structures de donn�es
 typedef struct s_sommet {
 	// A DEFINIR
@@ -202,8 +266,9 @@ int main()
 	adjEntite(r, tabe[7], OBJET);
 	adjEntite(r, tabe[8], ADRESSE);
 	adjEntite(r, tabe[9], VILLE);
+
 	// ajouter les relations de l'exemple
-	adjRelation(r, tabe[0], tabe[1], FRERE);
+	adjRelation(r, tabe[0], tabe[1], FRERE); //donc on crée d'abord les entités avant les relations quoi 
 	adjRelation(r, tabe[0], tabe[2], AMI);
 	adjRelation(r, tabe[0], tabe[3], CONNAIT);
 	adjRelation(r, tabe[0], tabe[5], COUSIN);

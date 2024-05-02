@@ -1,0 +1,229 @@
+//EXO3
+typedef enum {
+	FRERE = 2, COUSIN, PARENT, ONCLE, EPOUX, AMI, VIT, CONNAIT,
+	CHEF, COLLEGUE, LOCATAIRE, TRAVAILLE, PROPRIETAIRE, SITUE, DECOUVERT
+} rtype;
+
+
+// Exercice 3: Construction du graphe
+
+#define LONG_NOM_MAX 64
+
+typedef enum { PERSONNE=1, OBJET, ADRESSE, VILLE } etype;
+typedef struct s_entite {
+	//d'ou tableau e 64 caractères
+	char nom[LONG_NOM_MAX]; // le nom de l�entit� p.ex � Peugeot 106 � 
+	etype ident; // l�identifiant associ�, p.ex OBJET
+} *Entite;
+
+
+//3.1 les structures de donn�es
+
+typedef struct s_sommet { 
+    listeg larcs; //liste d'arcs qui le concernent (selon mon entendement)
+    Entite x; //expression de l'entité du sommet en question
+} *Sommet;
+
+typedef struct s_arc {
+    rtype t; //lien 
+    Entite x; //pointeur vers struct s_entite
+} *Arc;
+
+typedef struct s_relations {
+    listeg lnoeuds;
+}*Relations;
+
+
+//3.2 les constructeurs
+
+Entite creerEntite(char *s, etype e)
+{
+	Entite nouv=(Entite)calloc(1,sizeof(struct s_entite) ); //
+	if (nouv==NULL){
+		fprintf(stderr,"erreur lors de la création de la nouvelle entité");
+		exit(1);
+	}
+
+	nouv->ident=e;
+	strcpy(nouv->nom,s);//
+	//nouv->nom[LONG_NOM_MAX]='\0'; //on le termine avec le caractère de fin de chaine
+	return nouv;
+}
+
+
+Sommet nouvSommet(Entite e)
+{
+	//on crée un espace mémoire pour ce faire
+	Sommet s = (Sommet)calloc(1,sizeof(struct s_sommet));
+    if (!s) {
+        fprintf(stderr, "Erreur d'allocation mémoire pour Sommet\n");
+        exit(EXIT_FAILURE);
+    }
+	//s->larcs=NULL; on initialise ses pointeurs à NULL
+	s->x=e;
+	return s;
+}
+
+Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt , ici c'est plutot l'entité qui se greffe en queslque sorte au sommet quui a déjà une entité quoi
+{
+	//on crée juste la boite qui contient l'arc
+	Arc a= (Arc)calloc(1,sizeof(struct s_arc));
+	if (!a) {
+        fprintf(stderr, "Erreur d'allocation mémoire pour Arc\n");
+        exit(EXIT_FAILURE);
+    }
+    a->t = type;
+    a->x = e;
+	return a;
+}
+
+
+
+void relationInit(Relations *g)
+    {
+        *g=(Relations)calloc(1,sizeof(struct s_relations));
+
+        if (!*g) {
+            fprintf(stderr, "Erreur d'allocation mémoire pour la relation\n");
+            exit(EXIT_FAILURE);
+        }
+}
+
+
+void relationFree(Relations *g){
+
+    listeg noeudCourant = (*g)->lnoeuds; //liste de noueuds
+    while (noeudCourant != NULL) { //on parcourt les noeuds
+        Sommet sommet = (Sommet)noeudCourant->val;
+        listeg arcCourant = sommet->larcs;
+        while (arcCourant != NULL) {
+            Arc arc = (Arc)arcCourant->val;
+            arcCourant = suptete(arcCourant);
+            free(arc);
+        }
+		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
+        free(sommet);
+        noeudCourant = suptete(noeudCourant); //on supprim
+    }
+    free(*g);
+    *g = NULL;
+}
+
+
+//3.3 les comparaisons
+int compEntite(void *e, void *string)
+{
+	//on caste d'abord e
+	char* chaine=((Entite)e)->nom;
+
+	return strcmp(chaine,(char*)string); //on doit aussi caster string en char*
+}
+
+int compSommet(void *s, void *string)
+{
+	char* chaine=(((Sommet)s)->x)->nom;
+	return strcmp(chaine,(char*)string);
+}
+
+int compArc(void *a, void *string)
+{
+	char* chaine=(((Arc)a)->x)->nom;
+	return strcmp(chaine,(char*)string);
+}
+
+//3.4 ajout d'entites et de relations
+
+void adjEntite(Relations g, char *nom, etype t)
+{
+
+	if (g!=NULL){
+		
+		listeg trouve=listegnouv();
+
+		//rechercher cet élement
+
+		trouve=rech(g->lnoeuds,nom,compEntite); //on recherche l'élément dans la liste de sommets
+
+		if (!trouve){
+			Entite e=creerEntite(nom,t); //o crée l'entité;
+			//on crée le sommet
+			Sommet s=nouvSommet(e); //l'entité est rattachée au sommet
+
+			//ajouter ce sommet dans le graphe
+			//=> créer un struct snode
+
+			/*listeg noeud=(listeg)(calloc(1,sizeof(struct s_node))); //on crée le noeud qui le contiendra
+			if (noeud==NULL){
+				fprintf(stderr,"Erreur lors de la création du noeud sans adjEntite");
+				exit(1);
+			}*/
+			//noeud->val=s;
+			g->lnoeuds=adjtete(g->lnoeuds,(void*)s);
+	}
+
+	}
+}
+
+// PRE CONDITION: id doit �tre coh�rent avec les types des sommets correspondants � x et y
+//                p.ex si x est de type OBJET, id ne peut pas etre une relation de parente
+// PRE CONDITION: strcmp(nom1,nom2)!=0
+
+
+void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
+{
+    // Recherche des entités
+    listeg trouve1 = rech(g->lnoeuds, (void*) nom1, compEntite);
+    listeg trouve2 = rech(g->lnoeuds, (void*) nom2, compEntite);
+
+    // Si l'une des entités n'existe pas, on ne fait rien car les entités sont censées exister au moins
+    if(trouve1 == NULL || trouve2 == NULL){
+        return;
+    }
+
+    // Si les deux entités existent, on vérifie s'ils sont déjà liés par un arc
+    Sommet sommet1 = (Sommet)trouve1->val;
+    listeg arcsommet1 = sommet1->larcs;
+
+    while(arcsommet1 != NULL){
+        Arc arc = (Arc)arcsommet1->val;
+        if(arc->x == trouve2->val){
+            // Si un arc existe déjà, on met à jour le type de la relation
+            arc->t = id;
+            return;
+        }
+        arcsommet1 = arcsommet1->suiv;
+    }
+
+    // Si aucun arc n'existe, on en crée un nouveau
+    Arc newArc = nouvArc((Entite)trouve2->val, id);
+    sommet1->larcs = adjtete(sommet1->larcs, newArc);
+}
+
+
+int main()
+{
+	int i;
+	Relations r; relationInit(&r);
+	// ajouter les entites de l'exemple
+	char *tabe[] = {"KARL","LUDOVIC","CELINE","CHLOE","GILDAS","CEDRIC","SEVERINE",
+		"PEUGEOT 106" ,"1, RUE DE LA RUE","STRASBOURG" };
+	for (i = 0; i < 7; i++) adjEntite(r, tabe[i], PERSONNE);
+	adjEntite(r, tabe[7], OBJET);
+	adjEntite(r, tabe[8], ADRESSE);
+	adjEntite(r, tabe[9], VILLE);
+
+	// ajouter les relations de l'exemple
+	adjRelation(r, tabe[0], tabe[1], FRERE);
+	adjRelation(r, tabe[0], tabe[2], AMI);
+	adjRelation(r, tabe[0], tabe[3], CONNAIT);
+	adjRelation(r, tabe[0], tabe[5], COUSIN);
+	adjRelation(r, tabe[0], tabe[7], PROPRIETAIRE);
+	adjRelation(r, tabe[0], tabe[8], PROPRIETAIRE);
+	adjRelation(r, tabe[3], tabe[4], VIT);
+	adjRelation(r, tabe[5], tabe[6], EPOUX);
+	adjRelation(r, tabe[5], tabe[8], LOCATAIRE);
+	adjRelation(r, tabe[7], tabe[8], DECOUVERT);
+	adjRelation(r, tabe[8], tabe[9], SITUE);
+
+	relationFree(&r);
+}

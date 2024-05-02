@@ -489,7 +489,6 @@ listeg en_relation(Relations g, char *x)
 
 //auxiliaire
 bool existeRelation(Relations g,char* x,char* y){
-
 	//y est trouve dans un arc de x et x est trouvé dans un arc de y 
 
 	//vérifier que x et y existent dans le graphe
