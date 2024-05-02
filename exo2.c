@@ -452,7 +452,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 	}
     
 }
-Sommet trouveSommet(Relations g, char *x,void*(comp)(void*,void*)){
+Sommet trouveSommet(Relations g, char *x,int(*comp)(void*,void*)){
 	if (g == NULL || g->lnoeuds == NULL) {
         fprintf(stderr, "Le graphe est vide\n");
         exit(1);
