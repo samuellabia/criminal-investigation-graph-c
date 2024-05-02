@@ -104,6 +104,7 @@ listeg rech(listeg lst,
     listeg resultat=listegnouv();
 
     while(lst){
+		//printf("Recherche : %s\n", (char*)x); debogage
         if (comp(x,lst->val)==0){
         	resultat=adjtete(resultat,lst->val);
         }
@@ -112,11 +113,11 @@ listeg rech(listeg lst,
     return resultat;
 }
 
-// Fonction de comparaison pour comparer deux entiers?
-int comp(void *a, void *b) {
+// FONCTION DE COMPARAISON POUR DEUX ENTIERS?
+/*int comp(void *a, void *b) {
     return *(int*)a - *(int*)b;
 }
-
+*/
 
 /* TEST N1 QUI MARCHAIT
 int main() {
@@ -283,6 +284,7 @@ int compEntite(void *e, void *string)
 {
 	//on caste d'abord e
 	char* chaine=((Entite)e)->nom;
+	//printf("Comparaison : %s vs %s\n", chaine, (char*)string); debogage
 	return strcmp(chaine,(char*)string); //on doit aussi caster string en char*
 }
 
@@ -487,7 +489,9 @@ int main() {
 
 
 
-/*void afficherGraphe(Relations g) {
+ //TEST QUI N' A PAS MARCHE CORRECTMENT
+
+void afficherGraphe(Relations g) {
     listeg noeudCourant = g->lnoeuds;
     while (noeudCourant != NULL) {
         Sommet sommet = (Sommet)noeudCourant->val;
@@ -512,7 +516,7 @@ void afficherListe(listeg lst) {
 
 
 
-   int main() {
+   int main() { 
     // Initialisation du graphe
     Relations r;
     relationInit(&r);
@@ -534,11 +538,15 @@ void afficherListe(listeg lst) {
 
     // Affichage du contenu de la liste résultante
     printf("Résultat de la recherche pour 'Alice' :\n");
-    afficherListe(resultats);
+	if (resultats == NULL) {
+        printf("La liste résultante est vide.\n");
+    } else {
+        afficherListe(resultats);
+    }
 
     // Libération de la mémoire
     relationFree(&r);
 
     return 0;
-}*/
+}
 
