@@ -105,7 +105,7 @@ listeg rech(listeg lst,
 
     while(lst){
 		//printf("Recherche : %s\n", (char*)x); debogage
-        if (comp(x,lst->val)==0){
+        if (comp(lst->val,x)==0){
         	resultat=adjtete(resultat,lst->val);
         }
         lst=lst->suiv;
@@ -116,9 +116,10 @@ listeg rech(listeg lst,
 // FONCTION DE COMPARAISON POUR DEUX ENTIERS?
 /*int comp(void *a, void *b) {
     return *(int*)a - *(int*)b;
-}
+}*/
 
- TEST N1 QUI MARCHAIT
+/*
+// TEST N1 QUI MARCHAIT
 int main() {
     // Crée une nouvelle liste
     listeg lst = listegnouv();
@@ -145,7 +146,7 @@ int main() {
 
     // Teste rech
     int x = 2;
-    listeg res = rech(lst, &x, comp);
+    listeg res = rech(lst, (void*)&x, comp);
     if (res != NULL) {
         printf("Trouvé (doit être 2) : %d\n", *(int*)tete(res));
     } else {
@@ -163,8 +164,7 @@ int main() {
     printf("Tous les tests ont réussi.\n"); 
 
     return 0;
-}
-*/
+}*/
 
 //EXO3
 typedef enum {
@@ -183,8 +183,6 @@ typedef struct s_entite {
 	char nom[LONG_NOM_MAX]; // le nom de l�entit� p.ex � Peugeot 106 � 
 	etype ident; // l�identifiant associ�, p.ex OBJET
 } *Entite;
-
-
 //3.1 les structures de donn�es
 
 typedef struct s_sommet { 
@@ -203,7 +201,6 @@ typedef struct s_relations {
 
 
 //3.2 les constructeurs
-
 Entite creerEntite(char *s, etype e)
 {
 	Entite nouv=(Entite)calloc(1,sizeof(struct s_entite) ); //
@@ -281,31 +278,47 @@ void relationFree(Relations *g){
 
 int compEntite(void *e, void *string)
 {
-	//on caste d'abord e
-	char* chaine=((Entite)e)->nom;
-	//printf("Comparaison : %s vs %s\n", chaine, (char*)string); debogage
-	return strcmp(chaine,(char*)string); //on doit aussi caster string en char*
+
+	if (e==NULL){
+		fprintf(stderr,"Erreur : Pointeur e est nul.\n");
+		exit(1);
+
+	}
+	if (((Entite)e)->nom==NULL){
+		fprintf(stderr,"Erreur : Pointeur (Entite)e->nom est nul.\n");
+		exit(1);
+
+	}
+	if (string==NULL){
+		fprintf(stderr, "Erreur : Pointeur string est NULL.\n");
+        exit(EXIT_FAILURE);
+	}
+
+	char* chaine = ((Entite)e)->nom;
+    return strcmp(chaine, (char*)string);
 }
 
 
 int compSommet(void *s, void *string)
 {
     if (s == NULL) {
-        printf("Erreur : Pointeur s est nul.\n");
-        return 0;
+        fprintf(stderr,"Erreur : Pointeur s est nul.\n");
+        exit(1);
     }
 
     if (((Sommet)s)->x == NULL) {
-        printf("Erreur : Pointeur x de Sommet est nul.\n");
-        return 0;
+		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
+        exit(1);
+        
     }
 
     if (((Sommet)s)->x->nom == NULL) {
-        printf("Erreur : Pointeur nom de Entite est nul.\n");
-        return 0;
+        fprintf(stderr,"Erreur : Pointeur s est nul.\n");
+        exit(1);
     }
 
-    char* chaine = (((Sommet)s)->x)->nom;
+    char chaine[LONG_NOM_MAX];
+	strcpy(chaine,(((Sommet)s)->x)->nom);
     return strcmp(chaine, (char*)string);
 }
 
@@ -323,11 +336,13 @@ int compArc(void *a, void *string)
         //cas où les pointeurs dans la structure Arc sont nuls
 		exit(1);
     }
-	char* chaine=(arc->x)->nom;
+	char chaine[LONG_NOM_MAX];
+	strcpy(chaine,(arc->x)->nom);
 	return strcmp(chaine,(char*)string);
 }
 
 //3.4 ajout d'entites et de relations
+
 
 void adjEntite(Relations g, char *nom, etype t)
 {
@@ -336,7 +351,7 @@ void adjEntite(Relations g, char *nom, etype t)
 		
 		listeg trouve=listegnouv();
 		//rechercher cet élement
-		trouve=rech(g->lnoeuds,nom,compEntite); //on recherche l'élément dans la liste de sommets
+		trouve=rech(g->lnoeuds,(void*)nom,compSommet); //on recherche l'élément dans la liste de sommets
 
 		if (!trouve){
 			Entite e=creerEntite(nom,t); //o crée l'entité;
@@ -358,8 +373,8 @@ void adjEntite(Relations g, char *nom, etype t)
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
     // Recherche des entités
-    listeg trouve1 = rech(g->lnoeuds, (void*) nom1, compEntite);
-    listeg trouve2 = rech(g->lnoeuds, (void*) nom2, compEntite);
+    listeg trouve1 = rech(g->lnoeuds, (void*) nom1, compSommet);
+    listeg trouve2 = rech(g->lnoeuds, (void*) nom2, compSommet);
 
     // Si l'une des entités n'existe pas, on ne fait rien car les entités sont censées exister au moins
     if(trouve1 == NULL || trouve2 == NULL){
@@ -424,7 +439,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
         fprintf(stderr, "Le graphe est vide\n");
         exit(1);
     }
-    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compEntite);
+    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compSommet);
 	//soit rech a un probleme soit compEntite
 	if (trouve==NULL){
 		printf("Le sommet ne fait pas partie du graphe\n");
@@ -634,7 +649,6 @@ void afficherEntites(Relations g) {
         noeud = noeud->suiv;
     }
 }
-
 
 int main() {
     // Initialisation du graphe
