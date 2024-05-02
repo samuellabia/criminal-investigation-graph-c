@@ -409,12 +409,17 @@ int main()
 ////////////////////////////////////////
 // Exercice 4: Explorer les relations entre personnes
 
+
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
 {
 	//caster x en void
-	//listeg trouve=rech(g->lnoeuds,(void*)x,compEntite);
-	return NULL ;
+	listeg trouve=rech(g->lnoeuds,(void*)x,compEntite);//on cherche x dans la liste il n
+	if (longueur(trouve)!=1){
+		fprintf(stderr,"L'occurence d'une entité doit etre unique dans le graphe");
+		exit(1);
+	}
+	return NULL;
 }
 listeg chemin2(Relations g, char *x, char *y)
 {
@@ -480,4 +485,60 @@ int main() {
     return 0;
 }*/
 
+
+
+/*void afficherGraphe(Relations g) {
+    listeg noeudCourant = g->lnoeuds;
+    while (noeudCourant != NULL) {
+        Sommet sommet = (Sommet)noeudCourant->val;
+        printf("Sommet : %s\n", sommet->x->nom);
+        listeg arcCourant = sommet->larcs;
+        while (arcCourant != NULL) {
+            Arc arc = (Arc)arcCourant->val;
+            printf("  Arc de type %d vers : %s\n", arc->t, arc->x->nom);
+            arcCourant = arcCourant->suiv;
+        }
+        noeudCourant = noeudCourant->suiv;
+    }
+}
+
+void afficherListe(listeg lst) {
+    while (lst != NULL) {
+        Sommet sommet = (Sommet)lst->val;
+        printf("Sommet : %s\n", sommet->x->nom);
+        lst = lst->suiv;
+    }
+}
+
+
+
+   int main() {
+    // Initialisation du graphe
+    Relations r;
+    relationInit(&r);
+
+    // Ajout des entités
+    adjEntite(r, "Alice", PERSONNE);
+    adjEntite(r, "Bob", PERSONNE);
+
+    // Ajout des relations
+    adjRelation(r, "Alice", "Paris", VIT);
+    adjRelation(r, "Bob", "Paris", SITUE);
+
+    // Affichage de l'état du graphe après l'ajout des entités et des relations
+    printf("État du graphe après l'ajout des entités et des relations :\n");
+    afficherGraphe(r);
+
+    // Recherche de l'entité "Alice"
+    listeg resultats = rech(r->lnoeuds, "Alice", compEntite);
+
+    // Affichage du contenu de la liste résultante
+    printf("Résultat de la recherche pour 'Alice' :\n");
+    afficherListe(resultats);
+
+    // Libération de la mémoire
+    relationFree(&r);
+
+    return 0;
+}*/
 
