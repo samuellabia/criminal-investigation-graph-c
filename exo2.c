@@ -274,47 +274,13 @@ void relationFree(Relations *g){
             arcCourant = suptete(arcCourant);
             free(arc);
         }
+		free(sommet->x); //on libère la mémoire de l'entité du sommet
         free(sommet);
         noeudCourant = suptete(noeudCourant);
     }
     free(*g);
     *g = NULL;
 }
-
-/*void relationFree(Relations *g)
-{
-    while((*g)->lnoeuds!=NULL){ 
-        listeg tmp1 = (*g)->lnoeuds; 
-        Sommet sommet = ((Sommet)(tmp1->val));
-
-        while(sommet->larcs!=NULL){ 
-            listeg tmp2 = sommet->larcs;
-            //Arc arc = (Arc)(tmp2->val);
-            //Entite entite = (Entite)arc->x;
-
-            listeg nextArc = tmp2->suiv;
-
-            //free(entite);
-			free((Entite)(((Arc)(tmp2->val))->x));    ;
-            //free(arc);
-			free(((Sommet)(tmp2->val))->larcs->val);
-            //free(tmp2);
-			free((sommet->larcs));
-
-            sommet->larcs = nextArc;
-        }
-
-        listeg nextNode = tmp1->suiv;
-
-        //free(sommet->x);
-        //free(tmp1);
-		//free((*g)->lnoeuds);
-
-        (*g)->lnoeuds = nextNode;
-    }
-
-    free(*g); 
-}*/
 
 
 //3.3 les comparaisons
@@ -378,37 +344,6 @@ void adjEntite(Relations g, char *nom, etype t)
 
 
 
-/*
-void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
-{
-    //on aurait du commparer les arcs plutot
-	//recherche des entités
-	listeg trouve1=rech(g->lnoeuds,(void*) nom1,compEntite); //on vérifie q'ils existent en tant qu'entité
-	listeg trouve2=rech(g->lnoeuds,(void*) nom2,compEntite); 
-
-
-
-	if(trouve1==NULL || trouve2==NULL){
-		return ; //s'ils n'existent pas on ne fait rien
-	}
-
-    if (trouve1!=NULL && trouve2!=NULL){ //s'ils existent en tant qu'entités , vérifions s'ils sont liés en arcs
-
-		//rien ne garantit qu'ils sont en relation s'ils sont trouvés dans le meme graphe, alors vérifions
-
-		Sommet sommet1=(Sommet)trouve1->val; //Sommet n1
-		listeg arcsommet1=sommet1->larcs;
-
-		while()
-		
-
-
-
-
-        }
-}
-*/
-
 /*Sommet rechSommet(Relations g,char* nom){
 
 }*/
@@ -419,21 +354,13 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 	//parcourir tous les noeuds du graphe
 	while(g!=NULL){
 		listeg trouve=rech(g->lnoeuds,nom1,compSommet);
-
-
 		//
 
 	}
-
-
-
 }
 
 bool existeArc(Relations g,char *nom1,char *nom2){
-
-
 }
-
 */
 
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
