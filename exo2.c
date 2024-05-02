@@ -274,7 +274,7 @@ void relationFree(Relations *g){
             arcCourant = suptete(arcCourant);
             free(arc);
         }
-		free(sommet->x); //on libère la mémoire de l'entité du sommet
+		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
         free(sommet);
         noeudCourant = suptete(noeudCourant);
     }
