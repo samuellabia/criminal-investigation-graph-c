@@ -9,8 +9,6 @@ typedef int bool;
 #include "stdio.h"
 #include "string.h"
 
-
-
 // Exercice 2: Liste de pointeurs
 
 typedef struct s_node {
@@ -85,8 +83,6 @@ int longueur(listeg lst)
 	}
     return compt;
 	}
-	
-
 
 bool estvide(listeg lst)
 {
@@ -102,13 +98,14 @@ void detruire(listeg lst)
 
 }
 
-listeg rech(listeg lst, void *x, int(*comp)(void *, void *))
+listeg rech(listeg lst,
+ void *x, int(*comp)(void *, void *))
 {
     listeg resultat=listegnouv();
 
     while(lst){
         if (comp(x,lst->val)==0){
-        resultat=adjtete(resultat,lst->val);
+        	resultat=adjtete(resultat,lst->val);
         }
         lst=lst->suiv;
     }
@@ -205,7 +202,6 @@ typedef struct s_relations {
 }*Relations;
 
 
-
 //3.2 les constructeurs
 
 Entite creerEntite(char *s, etype e)
@@ -234,9 +230,7 @@ Sommet nouvSommet(Entite e)
 	//s->larcs=NULL; on initialise ses pointeurs à NULL
 	s->x=e;
 	return s;
-
 }
-
 
 Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt , ici c'est plutot l'entité qui se greffe en queslque sorte au sommet quui a déjà une entité quoi
 {
@@ -265,8 +259,9 @@ void relationInit(Relations *g)
 
 
 void relationFree(Relations *g){
-    listeg noeudCourant = (*g)->lnoeuds;
-    while (noeudCourant != NULL) {
+
+    listeg noeudCourant = (*g)->lnoeuds; //liste de noueuds
+    while (noeudCourant != NULL) { //on parcourt les noeuds
         Sommet sommet = (Sommet)noeudCourant->val;
         listeg arcCourant = sommet->larcs;
         while (arcCourant != NULL) {
@@ -276,7 +271,7 @@ void relationFree(Relations *g){
         }
 		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
         free(sommet);
-        noeudCourant = suptete(noeudCourant);
+        noeudCourant = suptete(noeudCourant); //on supprim
     }
     free(*g);
     *g = NULL;
@@ -291,6 +286,7 @@ int compEntite(void *e, void *string)
 
 	return strcmp(chaine,(char*)string); //on doit aussi caster string en char*
 }
+
 
 int compSommet(void *s, void *string)
 {
@@ -342,34 +338,13 @@ void adjEntite(Relations g, char *nom, etype t)
 // PRE CONDITION: strcmp(nom1,nom2)!=0
 
 
-
-
-/*Sommet rechSommet(Relations g,char* nom){
-
-}*/
-
-
-//fonction auxiliaire
-/*bool existeSommet(Relations g, char *nom1){ 
-	//parcourir tous les noeuds du graphe
-	while(g!=NULL){
-		listeg trouve=rech(g->lnoeuds,nom1,compSommet);
-		//
-
-	}
-}
-
-bool existeArc(Relations g,char *nom1,char *nom2){
-}
-*/
-
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
     // Recherche des entités
     listeg trouve1 = rech(g->lnoeuds, (void*) nom1, compEntite);
     listeg trouve2 = rech(g->lnoeuds, (void*) nom2, compEntite);
 
-    // Si l'une des entités n'existe pas, on ne fait rien
+    // Si l'une des entités n'existe pas, on ne fait rien car les entités sont censées exister au moins
     if(trouve1 == NULL || trouve2 == NULL){
         return;
     }
@@ -393,8 +368,7 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     sommet1->larcs = adjtete(sommet1->larcs, newArc);
 }
 
-
-
+/*
 int main()
 {
 	int i;
@@ -422,3 +396,80 @@ int main()
 
 	relationFree(&r);
 }
+*/
+
+////////////////////////////////////////
+// Exercice 4: Explorer les relations entre personnes
+
+// 4.1 listes de relations
+listeg en_relation(Relations g, char *x)
+{
+	//caster x en void
+	//listeg trouve=rech(g->lnoeuds,(void*)x,compEntite);
+	return NULL ;
+}
+listeg chemin2(Relations g, char *x, char *y)
+{
+	return NULL;
+}
+// 4.2 verifier un lien de parente
+// PRE CONDITION: strcmp(x,y)!=0
+bool ont_lien_parente(Relations g, char *x, char *y)
+{
+	return false;
+}
+
+// 4.3 tester connaissances
+// PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
+// PRE CONDITION: strcmp(x,y)!=0
+bool se_connaissent(Relations g, char *x, char *y)
+{
+	return false;
+}
+// PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
+// PRE CONDITION: strcmp(x,y)!=0
+bool se_connaissent_proba(Relations g, char *x, char *y)
+{
+	return false;
+}
+// PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
+// PRE CONDITION: strcmp(x,y)!=0
+bool se_connaissent_peutetre(Relations g, char *x, char *y)
+{
+	return false;
+}
+
+
+
+int main(){
+	
+Arc arc1 = nouvArc(creerEntite("Entite1", OBJET), PARENT);
+Arc arc2 = nouvArc(creerEntite("Entite2", PERSONNE), AMI);
+Arc arc3 = nouvArc(creerEntite("Entite3", ADRESSE), SITUE);
+
+// Liste d'arcs
+listeg listeArcs = listegnouv();
+listeArcs = adjtete(listeArcs, arc1);
+listeArcs = adjtete(listeArcs, arc2);
+listeArcs = adjtete(listeArcs, arc3);
+
+// Recherche d'un arc avec un type spécifique
+listeg resultat = rech(listeArcs, (void*) PARENT, compArc);
+
+// Affichage des résultats
+while (resultat != NULL) {
+    Arc arc = (Arc) resultat->val;
+    printf("Arc trouvé: Type %d, Entité: %s\n", arc->t, arc->x->nom);
+    resultat = resultat->suiv;
+}
+
+free(arc1->x);
+free(arc2->x);
+free(arc3->x);
+
+free(arc1);
+free(arc2);
+free(arc3);
+
+}
+
