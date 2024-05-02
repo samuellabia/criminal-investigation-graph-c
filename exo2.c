@@ -222,7 +222,7 @@ Sommet nouvSommet(Entite e)
 	Sommet s = (Sommet)calloc(1,sizeof(struct s_sommet));
     if (!s) {
         fprintf(stderr, "Erreur d'allocation mémoire pour Sommet\n");
-        exit(EXIT_FAILURE);
+        exit(1);
     }
 	//s->larcs=NULL; on initialise ses pointeurs à NULL
 	s->x=e;
@@ -235,7 +235,7 @@ Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt 
 	Arc a= (Arc)calloc(1,sizeof(struct s_arc));
 	if (!a) {
         fprintf(stderr, "Erreur d'allocation mémoire pour Arc\n");
-        exit(EXIT_FAILURE);
+        exit(1);
     }
     a->t = type;
     a->x = e;
@@ -358,10 +358,11 @@ void adjEntite(Relations g, char *nom, etype t)
 			//on crée le sommet
 			Sommet s=nouvSommet(e); //l'entité est rattachée au sommet
 			g->lnoeuds=adjtete(g->lnoeuds,(void*)s);
-	}
-	else{
-		return ; //si trouvé , on ne fait rien
-	}
+		}
+		else{
+			fprintf(stderr, "L'entité %s existe déjà dans le graphe.\n", nom);
+			return ; //si trouvé , on ne fait rien
+		}
 
 	}
 }
