@@ -441,9 +441,9 @@ listeg en_relation(Relations g, char *x)
 	}
 	//caster x en void
 	struct s_node* sommetTrouve=listegnouv();
-	sommetTrouve=rech(g->lnoeuds,(void*)x,compArc);//on cherche x dans la liste il n
+	sommetTrouve=rech(g->lnoeuds,(void*)x,compEntite);//on cherche x dans la liste il n
 	if (sommetTrouve==NULL){
-		fprintf(stderr,"pas de sommet ayant comme nom x dans ce graphe");
+		fprintf(stderr,"pas de sommet ayant comme nom x dans ce graphe\n");
 		exit(1);
 	}
 
