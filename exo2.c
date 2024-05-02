@@ -452,8 +452,22 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 	}
     
 }
+Sommet trouveSommet(Relations g, char *x,void*(comp)(void*,void*)){
+	if (g == NULL || g->lnoeuds == NULL) {
+        fprintf(stderr, "Le graphe est vide\n");
+        exit(1);
+    }
+    struct s_node* trouve = rech(g->lnoeuds, (void*)x, comp);
+	//soit rech a un probleme soit compEntite
+	if (trouve==NULL){
+		printf("Le sommet ne fait pas partie du graphe\n");
+		return NULL;
+	}
+	else{
+		return (Sommet)trouve->val;
 
-
+	}
+}
 
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
@@ -479,17 +493,26 @@ bool existeRelation(Relations g,char* x,char* y){
 	//y est trouve dans un arc de x et x est trouvé dans un arc de y 
 
 	//vérifier que x et y existent dans le graphe
-	struct s_node* trouvex=rech(g->lnoeuds,(void*)x,compEntite);
-	struct s_node* trouvey=rech(g->lnoeuds,(void*)y,compEntite);
+	/*struct s_node* trouvex= rech(g->lnoeuds,(void*)x,compSommet);
+	struct s_node* trouvey= rech(g->lnoeuds,(void*)y,compSommet);
 
 	if (trouvex==NULL || trouvey==NULL){
-		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?");
+		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?\n");
 		exit(1);
 	}
 
 	Sommet sommetX=trouvex->val;
-	Sommet sommetY=trouvey->val;
+	Sommet sommetY=trouvey->val;*/
 
+	Sommet sommetX=trouveOuNULLSommet(g,x); //on cherche x et y 
+	Sommet sommetY=trouveOuNULLSommet(g,y);
+
+	if (sommetX==NULL || sommetY==NULL){
+		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?\n");
+		exit(1);
+
+	}
+	//sommetX->larcs->val; //arc
 	listeg xdansy=rech(sommetY->larcs,(void*)x,compArc);
 	listeg ydansx=rech(sommetX->larcs,(void*)y,compArc);
 	//vérifier si y est dans un arc de X ou X est dans unn arc de y 
@@ -536,7 +559,7 @@ listeg chemin2(Relations g, char *x, char *y)
 	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
 
 	//trouver x et y dans le graphe
-	struct s_node* trouveX=rech(g->lnoeuds,(void*)x,compEntite);
+	/*struct s_node* trouveX=rech(g->lnoeuds,(void*)x,compEntite);
 	struct s_node* trouveY=rech(g->lnoeuds,(void*)y,compEntite);
 	
 	if (trouveX==NULL ||trouveY==NULL){ //si l'un de deux ou ensemble
@@ -546,37 +569,48 @@ listeg chemin2(Relations g, char *x, char *y)
 	}
 
 	Sommet sommetX=trouveX->val;
-	Sommet sommetY=trouveY->val;
+	Sommet sommetY=trouveY->val;*/
 
+	Sommet sommetX=trouveOuNULLSommet(g,x);
+	Sommet sommetY=trouveOuNULLSommet(g,y);
+
+	if (sommetX==NULL ||sommetY==NULL){ //si l'un de deux ou ensemble
+		fprintf(stderr,"Les entités n'existent pas");
+		exit(1);
+		
+	}
 	//on parcuourt le sommets
 	while(g->lnoeuds!=NULL){
+		//on ajoute les entités et entités avec val
 		struct s_node* noeudZ=g->lnoeuds;
 		Sommet sommetZ=noeudZ->val;
+		Entite entiteZ=sommetZ->x;
 		if (sommetZ!=sommetY && sommetZ!=sommetX){ //z différent de x et de y
 			if(existeRelation(g,x,sommetZ->x->nom) && existeRelation(g,y,sommetZ->x->nom)){
-				resultat=adjtete(resultat,noeudZ->val);
+				resultat=adjtete(resultat,entiteZ);
 
 			}
-
 		}
+
+		//on passe au noeud suivant
 		g->lnoeuds=g->lnoeuds->suiv;
 	}
 	return resultat; //on renvoie la liste
 }
 
 
+
+
 // 4.2 verifier un lien de parente
 // PRE CONDITION: strcmp(x,y)!=0
+
+
 bool ont_lien_parente(Relations g, char *x, char *y)
-{
+{ //pas fini
 	if(existeRelation(g,x,y)){
 
-
-
-
-
-
 	}
+
 	return false;
 }
 
@@ -677,6 +711,13 @@ int main() {
         printf("Entité trouvée: Type de relation %d, Entité: %s\n", arc->t, arc->x->nom);
         resultatsAlice = resultatsAlice->suiv;
     }
+	//test de existeRelation
+	if (existeRelation(r,"Alice","Bob")){
+		printf("%s et %s sont bien en relation","Alice","Bob");
+	}
+	else{
+		printf("Aucune relation entre Alice et Bob");
+	}
 
     // Vérification de l'existence d'une relation entre "Alice" et "Bob"
     printf("\nVérification de la relation entre Alice et Bob :\n");
