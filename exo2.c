@@ -291,9 +291,27 @@ int compEntite(void *e, void *string)
 
 int compSommet(void *s, void *string)
 {
-	char* chaine=(((Sommet)s)->x)->nom;
-	return strcmp(chaine,(char*)string);
+    if (s == NULL) {
+        printf("Erreur : Pointeur s est nul.\n");
+        return 0;
+    }
+
+    if (((Sommet)s)->x == NULL) {
+        printf("Erreur : Pointeur x de Sommet est nul.\n");
+        return 0;
+    }
+
+    if (((Sommet)s)->x->nom == NULL) {
+        printf("Erreur : Pointeur nom de Entite est nul.\n");
+        return 0;
+    }
+
+    char* chaine = (((Sommet)s)->x)->nom;
+    return strcmp(chaine, (char*)string);
 }
+
+	/*char* chaine=(((Sommet)s)->x)->nom;
+	return strcmp(chaine,(char*)string);*/
 
 int compArc(void *a, void *string)
 {
@@ -338,6 +356,9 @@ void adjEntite(Relations g, char *nom, etype t)
 			}*/
 			//noeud->val=s;
 			g->lnoeuds=adjtete(g->lnoeuds,(void*)s);
+	}
+	else{
+		return ; //si trouvé , on ne fait rien
 	}
 
 	}
@@ -415,22 +436,133 @@ int main()
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
 {
-	//caster x en void
-	listeg trouve=rech(g->lnoeuds,(void*)x,compEntite);//on cherche x dans la liste il n
-	if (longueur(trouve)!=1){
-		fprintf(stderr,"L'occurence d'une entité doit etre unique dans le graphe");
+	if(g==NULL){
 		exit(1);
 	}
-	return NULL;
+	//caster x en void
+	struct s_node* sommetTrouve=listegnouv();
+	sommetTrouve=rech(g->lnoeuds,(void*)x,compArc);//on cherche x dans la liste il n
+	if (sommetTrouve==NULL){
+		fprintf(stderr,"pas de sommet ayant comme nom x dans ce graphe");
+		exit(1);
+	}
+
+	Sommet sommet=sommetTrouve->val;
+	return sommet->larcs;
 }
+
+//auxiliaire
+bool existeRelation(Relations g,char* x,char* y){
+
+	//y est trouve dans un arc de x et x est trouvé dans un arc de y 
+
+	//vérifier que x et y existent dans le graphe
+	struct s_node* trouvex=rech(g->lnoeuds,(void*)x,compEntite);
+	struct s_node* trouvey=rech(g->lnoeuds,(void*)y,compEntite);
+
+	if (trouvex==NULL || trouvey==NULL){
+		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?");
+		exit(1);
+	}
+
+	Sommet sommetX=trouvex->val;
+	Sommet sommetY=trouvey->val;
+
+	listeg xdansy=rech(sommetY->larcs,(void*)x,compArc);
+	listeg ydansx=rech(sommetX->larcs,(void*)y,compArc);
+	//vérifier si y est dans un arc de X ou X est dans unn arc de y 
+
+	return (xdansy!=NULL && ydansx!=NULL);
+}
+
+//auxiliaire
+
+Sommet trouveOuNULLSommet(Relations g, char* x) {
+    if (g == NULL || g->lnoeuds == NULL) {
+        fprintf(stderr, "Le graphe est vide\n");
+        return NULL;
+    }
+
+    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compSommet);
+    return (Sommet)trouve;
+}
+
+/*
+bool existesommet(Relations g,char* x){
+	if (g==NULL || g->lnoeuds==NULL){ //le cas fatal
+		fprintf(stderr,"Le graphe est vide");
+		exit(1);
+	}
+	struct s_node* trouve=rech(g->lnoeuds,(void*)x,compSommet);
+	return trouve;
+
+}
+
+Sommet trouveSommet(Relations g, char* x){
+	if (existesommet(g,x)){
+
+
+	}
+	else{
+		fprintf(stderr,"Le sommet n'existe pas");
+		exit(1);
+	}
+}
+*/
+
+
 listeg chemin2(Relations g, char *x, char *y)
 {
-	return NULL;
+	if (g==NULL || g->lnoeuds==NULL){
+		fprintf(stderr,"Les entités n'existent pas");
+		exit(1);
+		
+	}
+
+	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
+
+	//trouver x et y dans le graphe
+	struct s_node* trouveX=rech(g->lnoeuds,(void*)x,compEntite);
+	struct s_node* trouveY=rech(g->lnoeuds,(void*)y,compEntite);
+	
+	if (trouveX==NULL ||trouveY==NULL){ //si l'un de deux ou ensemble
+		fprintf(stderr,"Les entités n'existent pas");
+		exit(1);
+		
+	}
+
+	Sommet sommetX=trouveX->val;
+	Sommet sommetY=trouveY->val;
+
+	//on parcuourt le sommets
+	while(g->lnoeuds!=NULL){
+		struct s_node* noeudZ=g->lnoeuds;
+		Sommet sommetZ=noeudZ->val;
+		if (sommetZ!=sommetY && sommetZ!=sommetX){ //z différent de x et de y
+			if(existeRelation(g,x,sommetZ->x->nom) && existeRelation(g,y,sommetZ->x->nom)){
+				resultat=adjtete(resultat,noeudZ->val);
+
+			}
+
+		}
+		g->lnoeuds=g->lnoeuds->suiv;
+	}
+	return resultat; //on renvoie la liste
 }
+
+
 // 4.2 verifier un lien de parente
 // PRE CONDITION: strcmp(x,y)!=0
 bool ont_lien_parente(Relations g, char *x, char *y)
 {
+	if(existeRelation(g,x,y)){
+
+
+
+
+
+
+	}
 	return false;
 }
 
@@ -487,36 +619,7 @@ int main() {
     return 0;
 }*/
 
-
-
- //TEST QUI N' A PAS MARCHE CORRECTMENT
-
-void afficherGraphe(Relations g) {
-    listeg noeudCourant = g->lnoeuds;
-    while (noeudCourant != NULL) {
-        Sommet sommet = (Sommet)noeudCourant->val;
-        printf("Sommet : %s\n", sommet->x->nom);
-        listeg arcCourant = sommet->larcs;
-        while (arcCourant != NULL) {
-            Arc arc = (Arc)arcCourant->val;
-            printf("  Arc de type %d vers : %s\n", arc->t, arc->x->nom);
-            arcCourant = arcCourant->suiv;
-        }
-        noeudCourant = noeudCourant->suiv;
-    }
-}
-
-void afficherListe(listeg lst) {
-    while (lst != NULL) {
-        Sommet sommet = (Sommet)lst->val;
-        printf("Sommet : %s\n", sommet->x->nom);
-        lst = lst->suiv;
-    }
-}
-
-
-
-   int main() { 
+int main() {
     // Initialisation du graphe
     Relations r;
     relationInit(&r);
@@ -524,24 +627,37 @@ void afficherListe(listeg lst) {
     // Ajout des entités
     adjEntite(r, "Alice", PERSONNE);
     adjEntite(r, "Bob", PERSONNE);
+    adjEntite(r, "Paris", VILLE);
 
     // Ajout des relations
+    adjRelation(r, "Alice", "Bob", AMI);
     adjRelation(r, "Alice", "Paris", VIT);
     adjRelation(r, "Bob", "Paris", SITUE);
 
-    // Affichage de l'état du graphe après l'ajout des entités et des relations
-    printf("État du graphe après l'ajout des entités et des relations :\n");
-    afficherGraphe(r);
+    // Recherche des entités en relation avec "Alice"
+    printf("Entités en relation avec Alice :\n");
+    listeg resultatsAlice = en_relation(r, "Alice");
+    while (resultatsAlice != NULL) {
+        Arc arc = (Arc)resultatsAlice->val;
+        printf("Entité trouvée: Type de relation %d, Entité: %s\n", arc->t, arc->x->nom);
+        resultatsAlice = resultatsAlice->suiv;
+    }
 
-    // Recherche de l'entité "Alice"
-    listeg resultats = rech(r->lnoeuds, "Alice", compEntite);
-
-    // Affichage du contenu de la liste résultante
-    printf("Résultat de la recherche pour 'Alice' :\n");
-	if (resultats == NULL) {
-        printf("La liste résultante est vide.\n");
+    // Vérification de l'existence d'une relation entre "Alice" et "Bob"
+    printf("\nVérification de la relation entre Alice et Bob :\n");
+    if (ont_lien_parente(r, "Alice", "Bob")) {
+        printf("Il existe une relation de parenté entre Alice et Bob.\n");
     } else {
-        afficherListe(resultats);
+        printf("Il n'existe pas de relation de parenté entre Alice et Bob.\n");
+    }
+
+    // Recherche des chemins entre "Alice" et "Paris" via des entités
+    printf("\nChemins entre Alice et Paris :\n");
+    listeg chemins = chemin2(r, "Alice", "Paris");
+    while (chemins != NULL) {
+        Sommet sommet = (Sommet)chemins->val;
+        printf("Chemin trouvé: Entité: %s\n", sommet->x->nom);
+        chemins = chemins->suiv;
     }
 
     // Libération de la mémoire
@@ -549,4 +665,3 @@ void afficherListe(listeg lst) {
 
     return 0;
 }
-
