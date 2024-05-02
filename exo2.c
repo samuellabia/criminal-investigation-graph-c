@@ -578,20 +578,7 @@ listeg chemin2(Relations g, char *x, char *y)
 		
 	}
 	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
-
-	//trouver x et y dans le graphe
-	/*struct s_node* trouveX=rech(g->lnoeuds,(void*)x,compEntite);
-	struct s_node* trouveY=rech(g->lnoeuds,(void*)y,compEntite);
-	
-	if (trouveX==NULL ||trouveY==NULL){ //si l'un de deux ou ensemble
-		fprintf(stderr,"Les entités n'existent pas");
-		exit(1);
-		
-	}
-
-	Sommet sommetX=trouveX->val;
-	Sommet sommetY=trouveY->val;*/
-
+	//trouver x et y
 	Sommet sommetX=trouveOuNULLSommet(g,x);
 	Sommet sommetY=trouveOuNULLSommet(g,y);
 
@@ -600,28 +587,30 @@ listeg chemin2(Relations g, char *x, char *y)
 		exit(1);
 		
 	}
-	//on parcuourt le sommets
-	listeg nodes=g->lnoeuds;
-	while(nodes!=NULL){
+	//on parcourt le sommets sans modifier la ref originale
+	struct s_node* nodeCourant=g->lnoeuds;
+	while(nodeCourant!=NULL){
 		//on ajoute les entités et entités avec val
-		struct s_node* noeudZ=g->lnoeuds;
-		Sommet sommetZ=noeudZ->val;
+		Sommet sommetZ=(Sommet)nodeCourant->val;
 		Entite entiteZ=sommetZ->x;
 
+		if (entiteZ==NULL){
+			fprintf(stderr,"Erreur dinitialisation de l'entité");
+			exit(1);
+		}
+		//on vérifie que l'entité est bien!= de x et de y
+
 		if (strcmp(entiteZ->nom,x)!=0 && strcmp(entiteZ->nom,y)!=0){ //z différent de x et de y
-			if(existeRelation(g,x,sommetZ->x->nom) && existeRelation(g,y,sommetZ->x->nom)){
-				resultat=adjtete(resultat,entiteZ);
+			if(existeRelation(g,x,entiteZ->nom) && existeRelation(g,y,entiteZ->nom)){
+				resultat=adjtete(resultat,(void*)entiteZ);
 
 			}
 		}
 		//on passe au noeud suivant
-		nodes=nodes->suiv;
+		nodeCourant=nodeCourant->suiv;
 	}
-	return resultat; //on renvoie la liste
+	return resultat; //on renvoie la liste des entités
 }
-
-
-
 
 // 4.2 verifier un lien de parente
 // PRE CONDITION: strcmp(x,y)!=0
@@ -753,14 +742,10 @@ int main() {
     printf("\nChemins entre Alice et Paris :\n");
     listeg chemins = chemin2(r, "Alice", "Paris");
     while (chemins != NULL) {
-        Sommet sommet = (Sommet)chemins->val;
-        printf("Chemin trouvé: Entité: %s\n", sommet->x->nom);
+        Entite entite = (Entite)chemins->val;
+        printf("Chemin trouvé: Entité: %s\n", entite->nom);
         chemins = chemins->suiv;
     }
-	if(chemins==NULL){
-		printf("Chemin non trouvé\n"); //doit normalement donner BOB
-	}
-
     // Libération de la mémoire
     relationFree(&r);
 
