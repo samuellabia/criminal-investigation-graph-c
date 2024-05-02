@@ -322,9 +322,6 @@ int compSommet(void *s, void *string)
     return strcmp(chaine, (char*)string);
 }
 
-	/*char* chaine=(((Sommet)s)->x)->nom;
-	return strcmp(chaine,(char*)string);*/
-
 int compArc(void *a, void *string)
 {
 	if (a == NULL) {
@@ -405,9 +402,9 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 
 
 
-    while(arcsommet1 != NULL){ //onparcourt la liste d'arcs de sommet1
+    while(arcsommet1 != NULL){ //on parcourt la liste d'arcs de sommet1
         Arc arcNom1 = (Arc)arcsommet1->val;
-        if(strcmp(arcNom1->x->nom,sommet1->x->nom)==0){ //si son nom est égal au 
+        if(strcmp(arcNom1->x->nom,nom2)==0){ //si son nom est égal au 
             // Si un arc existe déjà, on met à jour le type de la relation
             arcNom1->t = id;
             return;
@@ -416,13 +413,13 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     }
 
     // Si aucun arc n'existe, on en crée un nouveau
-    Arc newArcsommet1 = nouvArc((Entite)trouve2->val, id);
+    Arc newArcsommet1 = nouvArc(sommet2->x, id);
     sommet1->larcs = adjtete(sommet1->larcs, newArcsommet1);
 
 
 	while(arcsommet2 != NULL){
         Arc arcNom2 = (Arc)arcsommet2->val;
-        if(strcmp(arcNom2->x->nom,sommet1->x->nom)==0){
+        if(strcmp(arcNom2->x->nom,nom1)==0){
             // Si un arc existe déjà, on met à jour le type de la relation
             arcNom2->t = id;
             return;
@@ -431,7 +428,7 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     }
 
     // Si aucun arc n'existe, on en crée un nouveau
-    Arc newArcsommet2 = nouvArc((Entite)trouve1->val, id);
+    Arc newArcsommet2 = nouvArc(sommet1->x, id);
     sommet2->larcs = adjtete(sommet2->larcs, newArcsommet2);
 
 }
@@ -534,14 +531,14 @@ bool existeRelation(Relations g,char* x,char* y){
 
 	}
 	//sommetX->larcs->val; //arc
-	listeg xdansy=rech(sommetY->larcs,(void*)x,compArc);
-	if (xdansy == NULL) {
+	listeg xdansY=rech(sommetY->larcs,(void*)x,compArc);
+	if (xdansY == NULL) {
         printf("L'entité %s n'est pas trouvée dans un arc de %s.\n", x, y);
         return false;
     }
 
-	listeg ydansx=rech(sommetX->larcs,(void*)y,compArc);
-	if (ydansx == NULL) {
+	listeg ydansX=rech(sommetX->larcs,(void*)y,compArc);
+	if (ydansX == NULL){
         printf("L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
         return false;
     }
