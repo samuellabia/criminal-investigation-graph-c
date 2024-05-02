@@ -345,8 +345,6 @@ int compArc(void *a, void *string)
 }
 
 //3.4 ajout d'entites et de relations
-
-
 void adjEntite(Relations g, char *nom, etype t)
 {
 
@@ -472,19 +470,18 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
         fprintf(stderr, "Le graphe est vide\n");
         exit(1);
     }
-    struct s_node* trouve = rech(g->lnoeuds, (void*)x, compSommet);
+    listeg trouve = rech(g->lnoeuds, (void*)x, compSommet);
 	//soit rech a un probleme soit compEntite
 	if (trouve==NULL){
-		printf("Le sommet ne fait pas partie du graphe\n");
+		fprintf(stderr,"Le sommet %s ne fait pas partie du graphe\n",x);
 		return NULL;
 	}
 	else{
 		return (Sommet)trouve->val;
 
 	}
-    
 }
-Sommet trouveSommet(Relations g, char *x,int(*comp)(void*,void*)){
+/*Sommet trouveSommet(Relations g, char *x,int(*comp)(void*,void*)){
 	if (g == NULL || g->lnoeuds == NULL) {
         fprintf(stderr, "Le graphe est vide\n");
         exit(1);
@@ -499,7 +496,7 @@ Sommet trouveSommet(Relations g, char *x,int(*comp)(void*,void*)){
 		return (Sommet)trouve->val;
 
 	}
-}
+}*/
 
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
@@ -526,7 +523,7 @@ bool existeRelation(Relations g,char* x,char* y){
 	Sommet sommetY=trouveOuNULLSommet(g,y);
 
 	if (sommetX==NULL || sommetY==NULL){
-		fprintf(stderr,"Relation entre deux éléments non existants dans le graphe? Sérieusement ?\n");
+		fprintf(stderr,"Relation entre les éléments %s  et %s non existants dans le graphe? Sérieusement ?\n",x,y);
 		exit(1);
 
 	}
