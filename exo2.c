@@ -121,7 +121,6 @@ int comp(void *a, void *b) {
 }
 
 
-
 /* TEST N1 QUI MARCHAIT
 int main() {
     // Crée une nouvelle liste
@@ -196,7 +195,6 @@ typedef struct s_sommet {
     Entite x; //expression de l'entité du sommet en question
 } *Sommet;
 
-
 typedef struct s_arc {
     rtype t; //lien 
     Entite x; //pointeur vers struct s_entite
@@ -257,15 +255,49 @@ Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt 
 
 void relationInit(Relations *g)
     {
-
         *g=(Relations)calloc(1,sizeof(struct s_relations));
 
         if (!*g) {
             fprintf(stderr, "Erreur d'allocation mémoire pour la relation\n");
             exit(EXIT_FAILURE);
         }
-
 }
+/*void relationFree(Relations *g)
+{
+    while((*g)->lnoeuds!=NULL){ 
+        listeg tmp1 = (*g)->lnoeuds;
+        Sommet sommet1 = ((Sommet)(tmp1->val));
+
+//free l'entite du sommet
+		free((Entite)((Sommet)(*g)->lnoeuds->val)->x);
+
+        while(sommet1->larcs!=NULL){ 
+            listeg tmp2 = sommet1->larcs;
+            //Arc arc = (Arc)(tmp2->val);
+            //Entite entite = (Entite)arc->x;
+
+			free((Entite)((Arc)(((*g)->lnoeuds)->val))->x);
+			free(((Arc)(((*g)->lnoeuds)->val)));
+            //free(entite);
+            //free(arc);
+
+            sommet1->larcs = tmp2->suiv;
+            //free(tmp2);
+        }
+
+		detruire(((Sommet)(tmp1->val))->larcs); //o détruit la liste
+
+        (*g)->lnoeuds = tmp1->suiv;
+        free(tmp1);
+    }
+
+	detruire((*g)->lnoeuds);
+    free(*g); 
+}
+
+
+
+//MA VERSION
 
 void relationFree(Relations *g)
 {
@@ -280,10 +312,10 @@ void relationFree(Relations *g)
 
 		//on doit libérer les entités , les arcs et ce meme sommet à la fin
 
-		/*ENTITES*/
+		//ENTITES
 
 		//celle du sommet elle-meme
-		free(sommet->x);
+		free(sommet->x); //1
 
 		//or le sommet a  une liste d'arcs ,on devra la détruire , mais avant, détruisons les entités et les arcs
 
@@ -294,29 +326,100 @@ void relationFree(Relations *g)
 			listeg tmp2=sommet->larcs;
 			//free entite d'abord
 
-			Arc arc=(Arc)(tmp2->val);
+			//Arc arc=(Arc)(tmp2->val);
 
-			Entite entite=(Entite)arc->x;
+			//Entite entite=(Entite)arc->x;
 
-			free(entite);
-			free(arc);
-
+			free((Entite)((Arc)(((*g)->lnoeuds)->val))->x); //2
+			free(((Arc)(((*g)->lnoeuds)->val))); //3
 			tmp2=tmp2->suiv;
 		}
 		//pour chaque sommet on détruit sa liste d'arcs après
 
-		detruire(sommet->larcs);
+		detruire(sommet->larcs);//4
 		
 		//on détruit les entités, les arcs et les sommets
 		//on détuit l'entité de chaque sommet
 
-//(*g)->lnoeuds->val on est au 1er sommet
+//(*g)->lnoeuds->val on est au 1er sommet 
+	//on free le sommet courant
+	free(tmp1->suiv);//5
 	tmp1=tmp1->suiv; //on passe au sommet suivant
 	}
 
-	detruire((*g)->lnoeuds); //on détruit la liste de noeuds une fois qu'on a libéré tus l'espace sommet arc et entite
+
+	detruire((*g)->lnoeuds); //6 on détruit la liste de noeuds une fois qu'on a libéré tus l'espace sommet arc et entite
 	//on détruit enfin le pointeur
-	free(*g); //car on a effectué un malloc avec *g;
+	free(*g); //7 car on a effectué un malloc avec *g;
+}
+
+
+
+//VERSION DE CHATGPT
+
+void relationFree(Relations *g)
+{
+    while((*g)->lnoeuds!=NULL){ 
+        listeg tmp1 = (*g)->lnoeuds; 
+        Sommet sommet = ((Sommet)(tmp1->val));
+
+        while(sommet->larcs!=NULL){ 
+            listeg tmp2 = sommet->larcs;
+            Arc arc = (Arc)(tmp2->val);
+            Entite entite = (Entite)arc->x;
+
+            free(entite);
+            free(arc);
+
+            listeg nextArc = tmp2->suiv;
+            free(tmp2);
+            sommet->larcs = nextArc;
+        }
+
+        detruire(sommet->larcs);
+
+        listeg nextNode = tmp1->suiv;
+        free(tmp1);
+        (*g)->lnoeuds = nextNode;
+    }
+
+    free(*g); 
+}*/
+
+
+void relationFree(Relations *g)
+{
+    while((*g)->lnoeuds!=NULL){ 
+        listeg tmp1 = (*g)->lnoeuds; 
+        Sommet sommet = ((Sommet)(tmp1->val));
+
+        while(sommet->larcs!=NULL){ 
+            listeg tmp2 = sommet->larcs;
+            //Arc arc = (Arc)(tmp2->val);
+            //Entite entite = (Entite)arc->x;
+
+            listeg nextArc = tmp2->suiv;
+
+            //free(entite);
+			free((Entite)(((Arc)(tmp2->val))->x));    ;
+            //free(arc);
+			free(((Sommet)(tmp2->val))->larcs->val);
+            //free(tmp2);
+			free((sommet->larcs));
+
+            sommet->larcs = nextArc;
+        }
+
+        listeg nextNode = tmp1->suiv;
+
+        //free(sommet->x);
+        //free(tmp1);
+		//free((*g)->lnoeuds);
+
+        (*g)->lnoeuds = nextNode;
+    }
+
+    free(*g); 
 }
 
 
@@ -340,7 +443,6 @@ int compArc(void *a, void *string)
 	char* chaine=(((Arc)a)->x)->nom;
 	return strcmp(chaine,(char*)string);
 }
-
 
 //3.4 ajout d'entites et de relations
 
@@ -390,15 +492,21 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 	//on les recherche d'abord
 
 	listeg trouve1=rech(g->lnoeuds,(void*) nom1,compEntite); //on vérifie q'ils existent en tant qu'entité
+	listeg trouve2=rech(g->lnoeuds,(void*) nom2,compEntite);
 
-    if (trouve1!=NULL){
-        listeg trouve2=rech(g->lnoeuds,(void*)nom2,compArc);
 
-        if (trouve2!=NULL){
-            ((Arc)(trouve1->val))->t=id; //on met la relation à jour
-        }
+    if (trouve1!=NULL && trouve2!=NULL){
 
-        else{
+		//rien ne garantit qu'ils sont en relation s'ils sont trouvés dans le meme graphe, alors vérifions
+
+		if ()
+		{
+			/* code */
+		}
+		
+
+        {
+
 
 
         }
@@ -433,11 +541,6 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 
 	}
 }*/
-
-
-//main
-
-//main
 int main()
 {
 	int i;
