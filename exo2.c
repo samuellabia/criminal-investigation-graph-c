@@ -637,31 +637,24 @@ bool se_connaissent(Relations g, char *x, char *y){
 		return (est_lien_connaissance(arcY->t) || est_lien_parente(arcY->t) || est_lien_professionel(arcY->t));
 	}
 	else{
-		Sommet sommetX=trouveOuNULLSommet(g,x);
-		Sommet sommetY=trouveOuNULLSommet(g,y);
-		//char* commun,conX,conY;
-		char conX[LONG_NOM_MAX]="";
-		listeg arcCourantX=sommetX->larcs;
-
-		while(arcCourantX!=NULL && sommetY->larcs!=NULL){
-			Arc arcconX=(Arc)(sommetX->larcs)->val;
-			strcpy(conX,arcconX->x->nom); //on garde le nom des  connaissances de X
-
-			if (ont_lien_parente(g,x,conX)){
-				//on vérifie que c'est le cas pour y
-				Arc arcY=trouveOuNULLArc(g,y,conX); //on cherche l'élément dans la liste
-				if (arcY==NULL || !est_lien_parente(arcY->t)){
-
-					arcCourantX=arcCourantX->suiv; //Si ce n'est pas une connaissance ou encore une connaissance mais pas parentée à Y  commune alors on passe au suivant
-					
-				}
-				else{
-					//s'il a eté trouvé dans y,
-					return est_lien_parente(arcY->t);
-				}
-			}
-			arcCourantX=arcCourantX->suiv;
+		listeg communs=chemin2(g,x,y);
+		if (estvide(communs)){
+			return false;
 		}
+
+		listeg tmpCommun=communs;
+		while(!estvide(tmpCommun)){
+			//on le caste en entité
+			Entite commune =(Entite)tmpCommun->val;
+			char* nomCommun=commune->nom;
+			//si x est y ont un lien
+			if (ont_lien_parente(g,x,nomCommun) && ont_lien_parente(g,y,nomCommun)){
+				return true;
+			}
+			//on avance
+			tmpCommun=tmpCommun->suiv;
+		}
+		
 		return false;
 	}
 }
