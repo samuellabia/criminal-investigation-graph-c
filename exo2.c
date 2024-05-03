@@ -537,7 +537,7 @@ listeg chemin2(Relations g, char *x, char *y)
 {
 	if (g==NULL || g->lnoeuds==NULL){
 		fprintf(stderr,"Le graphe est vide");
-		exit(1);
+		return NULL;
 		
 	}
 	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
@@ -781,6 +781,130 @@ void afficheArc(void *x)
     afficheEntite((void*)arc->x);
 }
 
+
+////////////////////////////////////////
+// Exercice 6: Parcours
+
+
+//fonction auxiliare
+/*
+affiche_degre_relationsf(Relations r,char* x,listeg file,listeg dejAffiche){
+
+	Sommet sommetX=trouveOuNULLSommet(r,x);
+	if(estvide(sommetX)){
+		fprintf(stderr,"%s n'appartient pas au graphe",x);
+		exit(1);
+	}
+
+	//on affiche ainsi le sommet x
+	printf("%s",x);
+	int degre=0;
+
+	dejAffiche=listegnouv(); //liste d'entités à traiter
+	file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
+	
+	//on ajoute x dans la file et dans dejaVu
+	file=adjqueue(file,x); //on ajjoute x dans la file
+	dejAffiche=adjqueue(dejAffiche,x);
+
+	
+	while(!vide(file)){
+		//tant qu'il y a des éléments à traiter
+		listeg teteATraiter=tete(file); //on extrait la tete
+		file=suptete(file);//on supprime la teteATraiter
+		degre++;
+
+		printf("-- %d",degre); //on affiche le dégré
+
+		//de cette tete on trouve le sommets directs,
+		listeg relationdegreCourant=en_relation(r,teteATraiter->val); //on affiche les larcs du sommet
+
+		//pour chaque sommet direct on vérifie s'il estdejaVu
+		listeg tmp=relationdegreCourant; //tampon de parcours
+		while(tmp!=NULL){
+			//si tmp.val st dans dejaVu
+			if (estvide(rech(dejAffiche,tmp->val,compArc))){//n'appartient pas  à dejAffiche
+				file=adjqueue(file,tmp->val);
+				Arc  arcAfficher=(Arc)tmp->val;
+				char* nomAfficher=arcAfficher->x->nom;
+				printf("%s",nomAfficher);
+				dejAffiche=adjqueue(dejAffiche,tmp->val);
+			}
+			tmp=tmp->suiv;
+		}
+	}
+	
+}*/
+void affiche_degre_relations(Relations r, char *x)
+{
+
+
+	Sommet sommetX=trouveOuNULLSommet(r,x);
+	if(sommetX==NULL){
+		fprintf(stderr,"%s n'appartient pas au graphe",x);
+		exit(1);
+	}
+
+	//on affiche ainsi le sommet x
+	printf("%s",x);
+	int degre=0;
+
+	listeg dejAffiche=listegnouv(); //liste d'entités à traiter
+	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
+	
+	//on ajoute x dans la file et dans dejaVu
+	file=adjqueue(file,x); //on ajjoute x dans la file
+	dejAffiche=adjqueue(dejAffiche,x);
+
+	
+	while(!estvide(file)){
+		//tant qu'il y a des éléments à traiter
+		listeg teteATraiter=tete(file); //on extrait la tete
+		file=suptete(file);//on supprime la teteATraiter
+		degre++;
+
+		printf("-- %d",degre); //on affiche le dégré
+
+		//de cette tete on trouve le sommets directs,
+		listeg relationdegreCourant=en_relation(r,teteATraiter->val); //on affiche les larcs du sommet
+
+		//pour chaque sommet direct on vérifie s'il estdejaVu
+		listeg tmp=relationdegreCourant; //tampon de parcours
+		while(tmp!=NULL){
+			//si tmp.val st dans dejaVu
+			if (estvide(rech(dejAffiche,tmp->val,compArc))){//n'appartient pas  à dejAffiche
+				file=adjqueue(file,tmp->val);
+				Arc  arcAfficher=(Arc)tmp->val;
+				char* nomAfficher=arcAfficher->x->nom;
+				printf("%s",nomAfficher);
+				dejAffiche=adjqueue(dejAffiche,tmp->val);
+			}
+			tmp=tmp->suiv;
+		}
+	}
+	
+
+
+
+	//vérification que x appartient bien au sommet
+	
+	
+
+
+
+
+	//sinon on parcourt tous les sommets à part lui-meme, il s(agit d'une forme de parcours d'un graphe entier mais sns une suele entité)
+	//AVEC UNE FILE? AVEC UNE PILE?
+	//avec une pile? avec une file?
+
+	//àà chaque fois on affiche le dégré et 
+
+	//on parcourt tous les quoi? vu que pou rmoi une relation c'est juste 
+}
+
+
+
+
 //TEST DU PROFESSEUR
 
 int main()
@@ -843,7 +967,7 @@ int main()
 		}
 		printf("\n");
 	}
-    //affiche_degre_relations(r, tabe[3]);
+    affiche_degre_relations(r, tabe[3]);
 	relationFree(&r);
 	printf("\nPRESS RETURN\n");
 	char buff[64]; fscanf(stdin, "%s", buff);
