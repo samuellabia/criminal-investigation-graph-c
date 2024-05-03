@@ -875,10 +875,18 @@ int main() {
         printf("Chemin trouvé: Entité: %s\n", entite->nom);
         chemins = chemins->suiv;
     }
+
+	// Test de la connaissance entre "Alice" et "Paris"
+    printf("Vérification de la connaissance entre Alice et Paris :\n");
+    if (se_connaissent(r, "Alice", "Paris")) {
+        printf("Alice et Paris se connaissent.\n");
+    } else {
+        printf("Alice et Paris ne se connaissent pas.\n");
+    }
+    printf("\n");
+
     // Libération de la mémoire
     relationFree(&r);
 
     return 0;
 }
-
-
