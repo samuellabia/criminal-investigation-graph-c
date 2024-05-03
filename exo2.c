@@ -467,7 +467,7 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
         arcsommet1 = arcsommet1->suiv;
     }
 
-    // Si aucun arc n'existe, on en crée un nouveau
+    // Si aucun arc n'existe, on en crée un nouveau , on veille à le créer dans les deux sens!
     Arc newArcsommet1 = nouvArc(sommet2->x, id);
     sommet1->larcs = adjtete(sommet1->larcs, newArcsommet1);
 
@@ -485,7 +485,6 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     // Si aucun arc n'existe, on en crée un nouveau
     Arc newArcsommet2 = nouvArc(sommet1->x, id);
     sommet2->larcs = adjtete(sommet2->larcs, newArcsommet2);
-
 }
 
 /*
@@ -662,6 +661,9 @@ listeg chemin2(Relations g, char *x, char *y)
 		exit(1);
 		
 	}
+    else if  (!existeRelation(g,x,y)){
+        fprintf(stderr,"Erreur: Les entités ne sont pas en relation");
+    }
 	//on parcourt le sommets sans modifier la ref originale
 	struct s_node* nodeCourant=g->lnoeuds;
 	while(nodeCourant!=NULL){
@@ -690,19 +692,61 @@ listeg chemin2(Relations g, char *x, char *y)
 // 4.2 verifier un lien de parente
 // PRE CONDITION: strcmp(x,y)!=0
 
+//auxiliaire 
+bool est_personne(Relations g,char *x){
+
+    Sommet sommetX=trouveOuNULLSommet(g,x);
+    return (sommetX->x->ident==PERSONNE);
+}
+
 
 bool ont_lien_parente(Relations g, char *x, char *y)
-{ //pas fini
+{
+
 	if(existeRelation(g,x,y)){
+		Sommet sommetX=trouveOuNULLSommet(g,x);
+		Arc arcY=trouveOuNULLArc(g,x,y);
+
+        if(!est_personne(g,x)|| !est_personne(g,y)){
+            return false;
+        }
+		return est_lien_parente(arcY->t);
+	}
+    //s'il n' ya pas de relation entre x et y
+	return false;
+}
+
+//auxiliare
+bool ont_lien_professionnel(Relations g, char *x,char *y){
+    if(existeRelation(g,x,y)){
 		//on trouve x et y 
 		//Sommet sommetX=trouveOuNULLSommet(g,x);
 		Arc arcY=trouveOuNULLArc(g,x,y);
-
-		return est_lien_parente(arcY->t);
+        if(!est_personne(g,x)|| !est_personne(g,y)){
+            return false;
+        }
+		return est_lien_professionel(arcY->t);
 	}
-
 	return false;
 }
+
+
+bool ont_lien_connaissance(Relations g, char* x, char* y){
+    Arc arcY=trouveOuNULLArc(g,x,y);
+    return (est_personne(g,x) && est_personne(g,y) && est_lien_connaissance(arcY->t));
+
+    /*if(existeRelation(g,x,y)){
+		//on trouve x et y 
+		//Sommet sommetX=trouveOuNULLSommet(g,x);
+		Arc arcY=trouveOuNULLArc(g,x,y);
+        if(!est_personne(g,x)|| !est_personne(g,y)){
+            return false;
+        }
+		return est_lien_connaissance(arcY->t);
+	}
+	return false;*/
+}
+
 
 // 4.3 tester connaissances
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
@@ -714,10 +758,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 		//on trouve x et y 
 		//Sommet sommetX=trouveOuNULLSommet(g,x);
 		Arc arcY=trouveOuNULLArc(g,x,y);
-
 		return (est_lien_connaissance(arcY->t) || est_lien_parente(arcY->t) || est_lien_professionel(arcY->t));
-
-		//ou un lien de parenté avec une meme personne
 	}
 	else{
 		Sommet sommetX=trouveOuNULLSommet(g,x);
@@ -754,16 +795,71 @@ bool se_connaissent(Relations g, char *x, char *y){
 	}
 }
 
-
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
+
 bool se_connaissent_proba(Relations g, char *x, char *y)
 {
 
+    if (g==NULL){
+        fprintf(stderr,"graphe indexistant");
+    }
+    /*if (!est_personne(g,x) || !est_personne(g,y)){
+        return false;  //si x et y ne sont pas des personnes, on ne va pas plus loin
+    }*/
+    /*On suppose que x et y se connaissent très probablement s’ils ont au moins une connaissance z
+commune (qui est une personne), mais pas de connaisse directe et que l’une des deux connaissances au
+moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*/
+
+    /*if (se_connaissent(g,x,y)){ //si x et y se connaissent 
+        return false;
+    }*/
 
 
+    if ((ont_lien_parente(g,x,y) || ont_lien_connaissance(g,x,y) || ont_lien_professionnel(g,x,y))){
+        return !(se_connaissent(g,x,y));  //car se connaissen a une étdendue plus grande que ont_lien_pro..union.
+    }
 
-	return false;
+    else{
+        //ils ont surement une connaissance commune
+        //listes de relations de x et de y
+
+        //z est en relation avec x 
+        //z en relation avec Y et que l'un des deux est un lien de parenté et pas en meme temps
+
+        //liste des relations à parcourir
+        listeg relationsX=en_relation(g,x); //faire un free à la fin
+        listeg relationsY=en_relation(g,y);
+        //on parcourt un élément de la liste de X et on regarde s'il appartient à Y aussi
+
+
+        //tamponn pour le parours des listes
+        listeg tmpX=relationsX;
+        listeg tmpY=relationsY;
+
+        //rzltions de Z avec x  ou avecY
+        rtype relationavecX,relationavecY;
+
+        listeg trouveDansY=NULL;
+        listeg trouveDansX=NULL;
+
+        while(tmpX!=NULL){
+            //nodeArcCourantX=relationsX->val; //nodeCourant est un pointeur sur
+            Arc arcCourantX=
+            char *nomarcCourantX=
+            //on recherche dans Y
+            trouveDansY=rech(relationsY,nodeArcCourantX,compArc); //ne doit contenir que des personnes
+            if (!est_personne(g,nomarcCourantX) || trouveDansY==NULL){
+                tmpX=tmpX->suiv;
+            }
+            //àa chaque fois que l'on parcourt, si ce n'est pas une personne ou que le sommet n'aapartient pas à Y alors on passe au suivant
+        }
+
+        //while(tmpY!NULL){
+
+        //}
+    }
+    return false;
 }
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
