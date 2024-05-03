@@ -8,6 +8,7 @@ typedef int bool;
 #include "memory.h"
 #include "stdio.h"
 #include "string.h"
+#include "ctype.h"
 
 
 typedef enum {
@@ -298,8 +299,6 @@ Arc nouvArc(Entite e, rtype type) //un arc est toujours rattaché à un sommeyt 
     a->x = e;
 	return a;
 }
-
-
 
 void relationInit(Relations *g)
     {
@@ -768,6 +767,7 @@ bool ont_lien_connaissance(Relations g, char* x, char* y){
 	}
 	return false;*/
 }
+//auxiliaire 
 
 
 // 4.3 tester connaissances
@@ -785,12 +785,8 @@ bool se_connaissent(Relations g, char *x, char *y){
 	else{
 		Sommet sommetX=trouveOuNULLSommet(g,x);
 		Sommet sommetY=trouveOuNULLSommet(g,y);
-
-
-
-
 		//char* commun,conX,conY;
-		char* conX="";
+		char conX[LONG_NOM_MAX]="";
 		listeg arcCourantX=sommetX->larcs;
 
 		while(arcCourantX!=NULL && sommetY->larcs!=NULL){
@@ -822,6 +818,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 
 bool se_connaissent_proba(Relations g, char *x, char *y)
 {
+    bool connaissent_proba=false;
 
     if (g==NULL){
         fprintf(stderr,"graphe indexistant");
@@ -838,27 +835,55 @@ moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*
     }*/
 
 
-    if ((ont_lien_parente(g,x,y) || ont_lien_connaissance(g,x,y) || ont_lien_professionnel(g,x,y))){
+    /*if ((ont_lien_parente(g,x,y) || ont_lien_connaissance(g,x,y) || ont_lien_professionnel(g,x,y))){
         return !(se_connaissent(g,x,y));  //car se connaissen a une étdendue plus grande que ont_lien_pro..union.
+    }*/
+
+    if (se_connaissent(g,x,y)){
+        return !(se_connaissent(g,x,y));
     }
 
     else{
         //ils ont surement une connaissance commune
         //listes de relations de x et de y
-
         listeg communs=chemin2(g,x,y); //liste d'entités donc communes de X et de Y
+        //listeg personnes;
         if (communs==NULL){
             fprintf(stderr,"Aucune relation commune");
+            //return false;
         }
 
         //on ne doit garder que les personnes,
-        listeg personnes=rech(communs,(void*)PERSONNE,compEntiteType);
-        if (personnes==NULL){
-            fprintf(stderr, "Aucune ralation commune avec des personnes");
-            return false;
+
+        listeg tmpCommuns=communs;
+        while(tmpCommuns!=NULL){ //si l'entite est une personne
+            Entite courante=(Entite)tmpCommuns->val;
+            if (courante->ident==PERSONNE){
+                //au moins une personne donc  un return dès que l'on trouve cette personne
+                if ((ont_lien_parente(g,courante->nom,x) && !ont_lien_parente(g,courante->nom,y)) || (ont_lien_parente(g,courante->nom,y) && !ont_lien_parente(g,courante->nom,x))){
+                return true; //on sort de la boucle, le programme 
+            }
+            tmpCommuns=tmpCommuns->suiv;
         }
 
+        return connaissent_proba;
 
+        //listeg personnes=rech(communs,(void*)PERSONNE,compEntiteType);
+        /*if (personnes==NULL){
+            fprintf(stderr, "Aucune ralation commune avec des personnes");
+            //return false;
+        }*/
+
+        //parcourons la liste des communs
+        //si on trouve déja un lien de parenté d'une part et non d'une autre part on est bon
+        
+        /*listeg tmp=;
+        while(tmp!=NULL){
+            //on ne peut pas directement faire un return mais on va tester 
+            if (
+            tmp=tmp->suiv;
+
+        }*/
 
         //z est en relation avec x 
         //z en relation avec Y et que l'un des deux est un lien de parenté et pas en meme temps
@@ -897,14 +922,66 @@ moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*
 
         //}
     }
-    return false;
 }
+return connaissent_proba;
+}
+
+
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
-bool se_connaissent_peutetre(Relations g, char *x, char *y)
-{
-	return false;
+
+bool se_connaissent_peutetre(Relations g, char *x, char *y){
+
+    if( g==NULL){
+        fprintf(stderr,"Le graphe est vide");
+    }
+
+    /*if (se_connaissent_proba(g,x,y)){ //s'ils se connaissent probablement alors c'est faux
+        return !se_connaissent_proba(g,x,y);
+        }
+
+    //if (se_connaissent(g,x,y)){ //s'ils se connaissent alors faux
+        return !se_connaissent(g,x,y);
+    }*/
+
+    if (se_connaissent(g,x,y) || se_connaissent_proba(g,x,y)){
+        return false;
+    }
+
+    else{
+        listeg communs=chemin2(g,x,y);
+        if (communs==NULL){
+            fprintf(stderr,"Aucune relation commune");
+            return false;
+        }
+        else{
+            return true;
+        }
+        /*listeg tmpCommuns=communs;
+        while(tmpCommuns!=NULL){ //si l'entite est une personne
+            Entite courante=(Entite)tmpCommuns->val;
+            if (courante->ident==PERSONNE){
+                //au moins une personne donc  un return dès que l'on trouve cette personne
+                if ((ont_lien_parente(g,courante->nom,x) && !ont_lien_parente(g,courante->nom,y)) || (ont_lien_parente(g,courante->nom,y) && !ont_lien_parente(g,courante->nom,x))){
+                return true; //on sort de la boucle, le programme 
+            }
+            tmpCommuns=tmpCommuns->suiv;
+        }*/
+    }
 }
+
+    /*listeg communs=chemin2(g,x,y);
+    listeg tmp=communs;
+
+    while(tmp!=NULL){
+        //
+
+
+    //au moins une connaissance commune et pas de connaissance directe
+    tmp=tmp->suiv;
+    }
+	return false;
+}*/
 
 
 
@@ -940,7 +1017,56 @@ int main() {
 }*/
 
 
-//DEBOGAGE 
+////////////////////////////////////////
+// Exercice 5: Affichages
+
+
+//afficheEntite affiche le nom et le type, sous la forme : nom :type, par ex. KARL :personne
+//afficheArc affiche sous la forme : -- rtype--> nom :type, par ex. --connait-->CHLOE:personne
+
+void affichelg(listeg l, void(*aff)(void *))
+{
+    if (l==NULL){
+        fprintf(stderr,"Affichage d'une liste nulle?");
+        return;
+    }
+    listeg tmp=l;
+   while(tmp!=NULL){
+        aff(l->val);
+        tmp=tmp->suiv;
+   }
+}
+
+void afficheEntite(void *x)
+{
+    //afficheEntite affiche le nom et le type, sous la forme : nom :type, par ex. KARL :personne
+    if(x==NULL){
+        fprintf(stderr,"Ne peut pas afficher une entité nulle");
+    }
+    //caster x en entité
+    Entite entite=(Entite)x;
+    int typeMin=entite->ident;
+
+    //pour accréder à la relation il faudra caster l'entié en arc
+    //Arc associe=(Arc)entite;
+    //char* relMin=islower(associe->t);
+    printf("  %s :%d\n",entite->nom,typeMin);
+
+}
+void afficheArc(void *x)
+{   
+    if(x==NULL){
+        fprintf(stderr,"Ne peut pas afficher un arc nul");
+    }
+    //caster en arc
+    Arc arc=(Arc)x;
+    Entite associe=(Entite)arc;
+
+    //afficheArc affiche sous la forme : -- rtype--> nom :type, par ex. --connait-->CHLOE:personne
+    printf("--%d-->",arc->t);
+    afficheEntite((void*)associe);
+}
+
 
 void afficherEntites(Relations g) {
     if (g == NULL || g->lnoeuds == NULL) {
@@ -957,8 +1083,83 @@ void afficherEntites(Relations g) {
     }
 }
 
+//TEST DU PROFESSEUR
 
-//TEST REUSSI
+int main()
+{
+	int i,j;
+	Relations r; relationInit(&r);
+	// ajouter les entites de l'exemple
+	char *tabe[] = {"KARL","LUDOVIC","CELINE","CHLOE","GILDAS","CEDRIC","SEVERINE",
+		"PEUGEOT 106" ,"1, RUE DE LA RUE","STRASBOURG" };
+	for (i = 0; i < 7; i++) adjEntite(r, tabe[i], PERSONNE);
+	adjEntite(r, tabe[7], OBJET);
+	adjEntite(r, tabe[8], ADRESSE);
+	adjEntite(r, tabe[9], VILLE);
+
+	// ajouter les relations de l'exemple
+	adjRelation(r, tabe[0], tabe[1], FRERE); //donc on crée d'abord les entités avant les relations quoi 
+	adjRelation(r, tabe[0], tabe[2], AMI);
+	adjRelation(r, tabe[0], tabe[3], CONNAIT);
+	adjRelation(r, tabe[0], tabe[5], COUSIN);
+	adjRelation(r, tabe[0], tabe[7], PROPRIETAIRE);
+	adjRelation(r, tabe[0], tabe[8], PROPRIETAIRE);
+	adjRelation(r, tabe[3], tabe[4], VIT);
+	adjRelation(r, tabe[5], tabe[6], EPOUX);
+	adjRelation(r, tabe[5], tabe[8], LOCATAIRE);
+	adjRelation(r, tabe[7], tabe[8], DECOUVERT);
+	adjRelation(r, tabe[8], tabe[9], SITUE);
+
+	// explorer les relations
+	printf("%s est en relation avec:\n", tabe[0]);
+	affichelg(en_relation(r, tabe[0]),afficheArc);
+	printf("\n");
+
+	for (i = 0; i < 7; i++) for (j = i + 1; j < 10; j++)
+	{
+		printf("<%s> et <%s> ont les relations communes:\n", tabe[i], tabe[j]);
+		listeg ch = chemin2(r, tabe[i], tabe[j]);
+		affichelg(ch, afficheEntite);
+		printf("\n");
+		detruire(ch);
+	}
+	printf("\n\n");
+
+	for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
+	{
+		printf("<%s> et <%s> ont lien de parente: %s\n",
+			tabe[i], tabe[j], ont_lien_parente(r, tabe[i], tabe[j]) ? "vrai" : "faux");
+	}
+	printf("\n");
+	for (i = 0; i < 7; i++)
+	{
+		for (j = i + 1; j < 7; j++)
+		{
+			printf("<%s> et <%s> se connaissent: %s\n",
+				tabe[i], tabe[j], se_connaissent(r, tabe[i], tabe[j]) ? "vrai" : "faux");
+			printf("<%s> et <%s> se connaissent tres probablement: %s\n",
+				tabe[i], tabe[j], se_connaissent_proba(r, tabe[i], tabe[j]) ? "vrai" : "faux");
+			printf("<%s> et <%s> se connaissent peut etre: %s\n",
+				tabe[i], tabe[j], se_connaissent_peutetre(r, tabe[i], tabe[j]) ? "vrai" : "faux");
+		}
+		printf("\n");
+	}
+
+    //affiche_degre_relations(r, tabe[3]);
+
+	relationFree(&r);
+
+	printf("\nPRESS RETURN\n");
+	char buff[64]; fscanf(stdin, "%s", buff);
+    return 0;
+
+
+
+}
+
+
+
+/*TEST REUSSI
 int main() {
     // Initialisation du graphe
     Relations r;
@@ -1019,8 +1220,17 @@ int main() {
     }
     printf("\n");
 
+    printf("Vérification connaisance probable Alice et Bob");
+    if (se_connaissent_proba(r,"Alice","Bob")){
+    printf("Alice et Bob se connaissent probablement");
+    }
+    else{
+        printf("Alice et Bob ne se connaissaent pas \"probablement\"");
+
+    }
+    printf("\n");
     // Libération de la mémoire
     relationFree(&r);
 
     return 0;
-}
+}*/
