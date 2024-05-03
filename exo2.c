@@ -332,7 +332,29 @@ void relationFree(Relations *g){
 }
 
 //3.3 les comparaisons
+//aux 
+int compEntiteType(void *e, void *type){
+    if (e==NULL){
+		fprintf(stderr,"Erreur : Pointeur e est nul.\n");
+		exit(1);
 
+	}
+	if (((Entite)e)->nom==NULL){
+		fprintf(stderr,"Erreur : Pointeur (Entite)e->nom est nul.\n");
+		exit(1);
+
+	}
+	if (type==NULL){
+		fprintf(stderr, "Erreur : Pointeur string est NULL.\n");
+        exit(EXIT_FAILURE);
+	}
+
+    etype identite = ((Entite)e)->ident; 
+    //o si on a tout bon
+    return  !(identite==(etype)type); //o quand ils sont
+
+
+}
 int compEntite(void *e, void *string)
 {
 
@@ -704,7 +726,7 @@ bool ont_lien_parente(Relations g, char *x, char *y)
 {
 
 	if(existeRelation(g,x,y)){
-		Sommet sommetX=trouveOuNULLSommet(g,x);
+		//Sommet sommetX=trouveOuNULLSommet(g,x);
 		Arc arcY=trouveOuNULLArc(g,x,y);
 
         if(!est_personne(g,x)|| !est_personne(g,y)){
@@ -824,11 +846,27 @@ moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*
         //ils ont surement une connaissance commune
         //listes de relations de x et de y
 
+        listeg communs=chemin2(g,x,y); //liste d'entités donc communes de X et de Y
+        if (communs==NULL){
+            fprintf(stderr,"Aucune relation commune");
+        }
+
+        //on ne doit garder que les personnes,
+        listeg personnes=rech(communs,(void*)PERSONNE,compEntiteType);
+        if (personnes==NULL){
+            fprintf(stderr, "Aucune ralation commune avec des personnes");
+            return false;
+        }
+
+
+
         //z est en relation avec x 
         //z en relation avec Y et que l'un des deux est un lien de parenté et pas en meme temps
 
         //liste des relations à parcourir
-        listeg relationsX=en_relation(g,x); //faire un free à la fin
+
+
+       /*listeg relationsX=en_relation(g,x); //faire un free à la fin
         listeg relationsY=en_relation(g,y);
         //on parcourt un élément de la liste de X et on regarde s'il appartient à Y aussi
 
@@ -845,7 +883,7 @@ moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*
 
         while(tmpX!=NULL){
             //nodeArcCourantX=relationsX->val; //nodeCourant est un pointeur sur
-            Arc arcCourantX=
+            Arc arcCourantX=trouveOuNULLArc(g,x,)
             char *nomarcCourantX=
             //on recherche dans Y
             trouveDansY=rech(relationsY,nodeArcCourantX,compArc); //ne doit contenir que des personnes
@@ -853,7 +891,7 @@ moins est une relation de parenté, mais pas les deux à la fois (ou exclusif).*
                 tmpX=tmpX->suiv;
             }
             //àa chaque fois que l'on parcourt, si ce n'est pas une personne ou que le sommet n'aapartient pas à Y alors on passe au suivant
-        }
+        }*/
 
         //while(tmpY!NULL){
 
