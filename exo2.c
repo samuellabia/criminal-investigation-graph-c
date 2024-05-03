@@ -660,8 +660,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 					return est_lien_parente(arcY->t);
 				}
 			}
-
-
+			arcCourantX=arcCourantX->suiv;
 		}
 		return false;
 	}
@@ -676,9 +675,10 @@ bool se_connaissent_proba(Relations g, char *x, char *y)
 
     if (g==NULL){
         fprintf(stderr,"graphe indexistant");
+		return false;
     }
     if (se_connaissent(g,x,y)){
-        return !(se_connaissent(g,x,y));
+        return false;
     }
 
     else{
@@ -688,7 +688,7 @@ bool se_connaissent_proba(Relations g, char *x, char *y)
         //listeg personnes;
         if (communs==NULL){
             fprintf(stderr,"Aucune relation commune");
-            //return false;
+            return false;
         }
 
         //on ne doit garder que les personnes,
@@ -698,11 +698,11 @@ bool se_connaissent_proba(Relations g, char *x, char *y)
             Entite courante=(Entite)tmpCommuns->val;
             if (courante->ident==PERSONNE){
                 //au moins une personne donc  un return dès que l'on trouve cette personne
-                if ((ont_lien_parente(g,courante->nom,x) && !ont_lien_parente(g,courante->nom,y)) || (ont_lien_parente(g,courante->nom,y) && !ont_lien_parente(g,courante->nom,x))){
-                return true; //on sort de la boucle, le programme 
-            }
-            tmpCommuns=tmpCommuns->suiv;
-        }
+                if ((ont_lien_parente(g,courante->nom,x) && (!ont_lien_parente(g,courante->nom,y))) || (ont_lien_parente(g,courante->nom,y) && (!ont_lien_parente(g,courante->nom,x)))){
+                return true; //on sort de la boucle, le prog(ramme 
+				}
+			}
+		tmpCommuns=tmpCommuns->suiv;
     }
 }
 return connaissent_proba;
@@ -716,6 +716,7 @@ bool se_connaissent_peutetre(Relations g, char *x, char *y){
 
     if( g==NULL){
         fprintf(stderr,"Le graphe est vide");
+		return false;
     }
 
 
@@ -726,7 +727,7 @@ bool se_connaissent_peutetre(Relations g, char *x, char *y){
     else{
         listeg communs=chemin2(g,x,y);
         if (communs==NULL){
-            fprintf(stderr,"Aucune relation commune");
+            //fprintf(stderr,"Aucune relation commune");
             return false;
         }
         else{
