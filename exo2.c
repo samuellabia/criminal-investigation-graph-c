@@ -659,7 +659,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 	}
 }
 
-// PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
+// PRE CONDITION: les sommets correspondants �x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
 
 bool se_connaissent_proba(Relations g, char *x, char *y)
