@@ -652,7 +652,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 				Arc arcY=trouveOuNULLArc(g,y,conX); //on cherche l'élément dans la liste
 				if (arcY==NULL || !est_lien_parente(arcY->t)){
 
-					arcCourantX=arcCourantX->suiv; //Si ce n'est pas une connaissance ou encore une connaissance masi pas parentée à Y  commune alors on passe au suivant
+					arcCourantX=arcCourantX->suiv; //Si ce n'est pas une connaissance ou encore une connaissance mais pas parentée à Y  commune alors on passe au suivant
 					
 				}
 				else{
