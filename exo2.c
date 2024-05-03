@@ -52,12 +52,17 @@ char* toStringRelation(rtype id) {
         [DECOUVERT] = "découvert à"
     };
 
-    if (id >= 0 && id < sizeof(relationStrings) / sizeof(relationStrings[0])) {
+    if (id >=2 && id <=16 ) {
         return relationStrings[id];
     }
 
-    return "relation inconnue";
+	else{
+		return "relation inconnue";
+	}
+
+    
 }
+
 
 // Exercice 2: Liste de pointeurs
 
@@ -192,6 +197,23 @@ typedef struct s_relations {
     listeg lnoeuds;
 }*Relations;
 
+
+//auxiliaire
+//aux
+char* toStringType(etype id){
+
+    static char* TypeString[]={
+        [PERSONNE]="personne",
+        [OBJET]="objet",
+        [ADRESSE]="adresse",
+        [VILLE]="ville"
+    };
+
+    if (id<=4 && id >=1){
+        return TypeString[id];
+    }
+    return "objet inconnu";
+}
 
 //3.2 les constructeurs
 Entite creerEntite(char *s, etype e)
@@ -439,7 +461,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
     }
     listeg trouve = rech(g->lnoeuds, (void*)x, compSommet);
 	if (trouve==NULL){
-		fprintf(stderr,"Le sommet %s ne fait pas partie du graphe\n",x);
+		//fprintf(stderr,"Le sommet %s ne fait pas partie du graphe\n",x);
 		return NULL;
 	}
 	else{
@@ -447,7 +469,6 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 
 	}
 }
-
 
 Arc trouveOuNULLArc(Relations g,char* x, char*y){
 	if (g == NULL || g->lnoeuds == NULL) {
@@ -491,20 +512,20 @@ bool existeRelation(Relations g,char* x,char* y){
 	Sommet sommetY=trouveOuNULLSommet(g,y);
 
 	if (sommetX==NULL || sommetY==NULL){
-		fprintf(stderr,"Relation entre les éléments %s  et %s non existants dans le graphe? Sérieusement ?\n",x,y);
-		exit(1);
+		//fprintf(stderr,"Relation entre les éléments %s  et %s non existants dans le graphe? Sérieusement ?\n",x,y);
+		return false;
 
 	}
 	//sommetX->larcs->val; //arc
 	listeg xdansY=rech(sommetY->larcs,(void*)x,compArc);
 	if (xdansY == NULL) {
-        fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", x, y);
+        //fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", x, y);
         return false;
     }
 
 	listeg ydansX=rech(sommetX->larcs,(void*)y,compArc);
 	if (ydansX == NULL){
-        fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
+        //fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
         return false;
     }
 
@@ -742,12 +763,12 @@ void afficheEntite(void *x)
     }
     //caster x en entité
     Entite entite=(Entite)x;
-    char typeMin=entite->ident;
+    char* type=toStringType(entite->ident);
 
     //pour accréder à la relation il faudra caster l'entié en arc
     //Arc associe=(Arc)entite;
     //char* relMin=islower(associe->t);
-    printf("  %s :%d\n",entite->nom,typeMin);
+    printf("  %s :%s\n",entite->nom,type);
 
 }
 
@@ -798,6 +819,7 @@ int main()
 	affichelg(en_relation(r, tabe[0]),afficheArc);
 	printf("\n");
 
+    
 	for (i = 0; i < 7; i++) for (j = i + 1; j < 10; j++)
 	{
 		printf("<%s> et <%s> ont les relations communes:\n", tabe[i], tabe[j]);
