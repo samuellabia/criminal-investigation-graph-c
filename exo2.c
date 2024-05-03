@@ -9,6 +9,66 @@ typedef int bool;
 #include "stdio.h"
 #include "string.h"
 
+
+typedef enum {
+	FRERE = 2, COUSIN, PARENT, ONCLE, EPOUX, AMI, VIT, CONNAIT,
+	CHEF, COLLEGUE, LOCATAIRE, TRAVAILLE, PROPRIETAIRE, SITUE, DECOUVERT
+} rtype;
+
+////////////////////////////////////////
+// Exercice 1: Classement des Relations
+
+bool est_lien_parente(rtype id) {
+    return (FRERE <=id && id<=EPOUX);
+}
+
+bool est_lien_professionel(rtype id) {
+    return (id==CHEF || id==COLLEGUE);
+}
+
+bool est_lien_connaissance(rtype id) { 
+    return (id >= AMI && id <= CONNAIT);  //relations de connaissance AMI VIT CONNAIT ? 
+}
+
+
+char* toStringRelation(rtype id) {
+    switch(id) {
+        case FRERE:
+            return "frère ou sœur de";
+        case COUSIN:
+            return "cousin/cousine";
+        case PARENT:
+            return "père/mère";
+        case ONCLE:
+            return "oncle/tante";
+        case EPOUX:
+            return "époux/épouse";
+        case AMI:
+            return "ami de";
+        case VIT:
+            return "vit avec";
+        case CONNAIT:
+            return "connait";
+        case CHEF:
+            return "supérieur de";
+        case COLLEGUE:
+            return "collègue de";
+        case LOCATAIRE:
+            return "locataire";
+        case TRAVAILLE:
+            return "travaille à";
+        case PROPRIETAIRE:
+            return "propriétaire";
+        case SITUE:
+            return "situé à";
+        case DECOUVERT:
+            return "découvert à";
+        default:
+            return "relation inconnue";
+    }
+
+}
+
 // Exercice 2: Liste de pointeurs
 
 typedef struct s_node {
@@ -167,10 +227,7 @@ int main() {
 }*/
 
 //EXO3
-typedef enum {
-	FRERE = 2, COUSIN, PARENT, ONCLE, EPOUX, AMI, VIT, CONNAIT,
-	CHEF, COLLEGUE, LOCATAIRE, TRAVAILLE, PROPRIETAIRE, SITUE, DECOUVERT
-} rtype;
+
 
 
 // Exercice 3: Construction du graphe
@@ -480,6 +537,24 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 
 	}
 }
+
+
+Arc trouveOuNULLArc(Relations g,char* x, char*y){
+	if (g == NULL || g->lnoeuds == NULL) {
+        fprintf(stderr, "Le graphe est vide\n");
+        exit(1);
+    }
+
+	Sommet sommetX=trouveOuNULLSommet(g,x); //on trouve le sommet auquel y est rattcahé
+
+    listeg trouveY = rech(sommetX->larcs, (void*)y, compArc);
+	if (trouveY==NULL){
+		fprintf(stderr,"y n'est pas un arc de x");
+		exit(1);
+	}
+
+	return (Arc)trouveY->val;
+}
 /*Sommet trouveSommet(Relations g, char *x,int(*comp)(void*,void*)){
 	if (g == NULL || g->lnoeuds == NULL) {
         fprintf(stderr, "Le graphe est vide\n");
@@ -619,7 +694,11 @@ listeg chemin2(Relations g, char *x, char *y)
 bool ont_lien_parente(Relations g, char *x, char *y)
 { //pas fini
 	if(existeRelation(g,x,y)){
+		//on trouve x et y 
+		//Sommet sommetX=trouveOuNULLSommet(g,x);
+		Arc arcY=trouveOuNULLArc(g,x,y);
 
+		return est_lien_parente(arcY->t);
 	}
 
 	return false;
@@ -628,14 +707,62 @@ bool ont_lien_parente(Relations g, char *x, char *y)
 // 4.3 tester connaissances
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
-bool se_connaissent(Relations g, char *x, char *y)
-{
-	return false;
+
+bool se_connaissent(Relations g, char *x, char *y){
+	//bool avere=false;
+	if(existeRelation(g,x,y)){
+		//on trouve x et y 
+		//Sommet sommetX=trouveOuNULLSommet(g,x);
+		Arc arcY=trouveOuNULLArc(g,x,y);
+
+		return (est_lien_connaissance(arcY->t) || est_lien_parente(arcY->t) || est_lien_professionel(arcY->t));
+
+		//ou un lien de parenté avec une meme personne
+	}
+	else{
+		Sommet sommetX=trouveOuNULLSommet(g,x);
+		Sommet sommetY=trouveOuNULLSommet(g,y);
+
+
+
+
+		//char* commun,conX,conY;
+		char* conX="";
+		listeg arcCourantX=sommetX->larcs;
+
+		while(arcCourantX!=NULL && sommetY->larcs!=NULL){
+			Arc arcconX=(Arc)(sommetX->larcs)->val;
+			strcpy(conX,arcconX->x->nom); //on garde le nom des  connaissances de X
+
+			if (ont_lien_parente(g,x,conX)){
+				//on vérifie que c'est le cas pour y
+				Arc arcY=trouveOuNULLArc(g,y,conX); //on cherche l'élément dans la liste
+				if (arcY==NULL || !est_lien_parente(arcY->t)){
+
+					arcCourantX=arcCourantX->suiv; //Si ce n'est pas une connaissance ou encore une connaissance masi pas parentée à Y  commune alors on passe au suivant
+					
+				}
+				else{
+					//s'il a eté trouvé dans y,
+					return est_lien_parente(arcY->t);
+				}
+			}
+
+
+		}
+		return false;
+	}
 }
+
+
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
 // PRE CONDITION: strcmp(x,y)!=0
 bool se_connaissent_proba(Relations g, char *x, char *y)
 {
+
+
+
+
 	return false;
 }
 // PRE CONDITION: les sommets correspondants � x et y sont de type PERSONNE
@@ -696,6 +823,8 @@ void afficherEntites(Relations g) {
     }
 }
 
+
+//TEST REUSSI
 int main() {
     // Initialisation du graphe
     Relations r;
@@ -751,3 +880,5 @@ int main() {
 
     return 0;
 }
+
+
