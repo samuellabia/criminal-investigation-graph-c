@@ -98,7 +98,7 @@ listeg adjqueue(listeg lst, void *x)
 	}
     queue->val=x;
 	if (lst == NULL) {
-        return queue;  // Si la liste est vide, le nouvel élément est la liste
+        return queue;  // Si la liste est vide la queue devient  le nouvel élément  et est la liste
     }
 
 	listeg courant=lst;
