@@ -807,22 +807,24 @@ int est_present(listeg lst, void* x, int(*cmp)(const char*, const char*)) {
 }
 
 void affiche_degre_relations(Relations r, char *x) {
+
+	//on vérifie si x apparient au sommet ou pas 
     Sommet sommetX = trouveOuNULLSommet(r, x);
     if (sommetX == NULL) {
         fprintf(stderr, "%s n'appartient pas au graphe", x);
-        exit(1);
+		return ;
     }
 
     printf("%s\n", x); //On affiche le premier élém
-    printf("-- 1\n");
+    //printf("-- 1\n");
 
-    listeg dejAffiche = NULL;
-    listeg file = NULL;
+    listeg dejAffiche = listegnouv();
+    listeg file = listegnouv();
 
     file = adjqueue(file, (void*)x);
     dejAffiche = adjqueue(dejAffiche, (void*)x);
 
-    int degre = 2;
+    int degre = 1;
 
     while (file) {
         printf("-- %d\n", degre);
