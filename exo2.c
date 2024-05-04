@@ -59,8 +59,6 @@ char* toStringRelation(rtype id) {
 	else{
 		return "relation inconnue";
 	}
-
-    
 }
 
 
@@ -112,11 +110,10 @@ listeg adjqueue(listeg lst, void *x)
 
 listeg suptete(listeg lst)
 {
-	if (lst==NULL){
+	if (lst==NULL || lst->suiv==NULL){
 		return NULL;
 	}
-	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
-    //free(lst->val) non car val n'est pas créé par allocation dynamique;
+	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément;
 	free(lst);
 	return apres;
 }
@@ -130,13 +127,12 @@ int longueur(listeg lst)
 {
 
 	int compt=0;
-
 	while (lst !=NULL){
 		compt++;
         lst=lst->suiv; //éviter une boucle while infinie
 	}
     return compt;
-	}
+}
 
 bool estvide(listeg lst)
 {
@@ -149,7 +145,6 @@ void detruire(listeg lst)
     while(lst!=NULL){
         lst=suptete(lst);
     }
-
 }
 
 listeg rech(listeg lst,
@@ -158,7 +153,6 @@ listeg rech(listeg lst,
     listeg resultat=listegnouv();
 	listeg tmp=lst;
     while(tmp){
-		//printf("Recherche : %s\n", (char*)x); debogage
         if (comp(tmp->val,x)==0){
         	resultat=adjtete(resultat,tmp->val);
         }
@@ -268,14 +262,18 @@ void relationInit(Relations *g)
 
 void relationFree(Relations *g){
 
-    listeg noeudCourant = (*g)->lnoeuds; //liste de noueuds
-    while (noeudCourant != NULL) { //on parcourt les noeuds
-        Sommet sommet = (Sommet)noeudCourant->val;
-        listeg arcCourant = sommet->larcs;
-        while (arcCourant != NULL) {
-            Arc arc = (Arc)arcCourant->val;
+    listeg noeudCourant = (*g)->lnoeuds; //liste de  tous les noeuds du graphe
+
+    while (noeudCourant != NULL) { //on parcourt tous les noeuds du graphe
+	//Pour chauq enoeud , on detruit ses arcs
+        Sommet sommet = (Sommet)noeudCourant->val; //on trouve le sommet attaché au noeud
+        listeg arcCourant = sommet->larcs; //on parcourt ses arcs : ceux qui sont donc en relation avec le sommet
+
+		while (arcCourant != NULL) {
+            Arc arc = (Arc)arcCourant->val; //on
+			free(arc);
             arcCourant = suptete(arcCourant);
-            free(arc);
+            
         }
 		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
         free(sommet);
@@ -348,10 +346,7 @@ int compSommet(void *s, void *string)
         fprintf(stderr,"Erreur : Pointeur s est nul.\n");
         return -1;
     }
-
-    //char chaine[LONG_NOM_MAX];
 	char* chaine=((Sommet)s)->x->nom;
-	//strcpy(chaine,(((Sommet)s)->x)->nom);
     return strcmp(chaine, (char*)string);
 }
 
@@ -362,7 +357,6 @@ int compArc(void *a, void *string)
 		return -1;
     }
     if (((Arc)a)->x== NULL || (((Arc)a)->x)->nom == NULL) {
-        //cas où les pointeurs dans la structure Arc sont nuls
 		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
 		return -1;
     }
@@ -372,8 +366,8 @@ int compArc(void *a, void *string)
 		return -1;
 
 	}
-	char chaine[LONG_NOM_MAX];
-	strcpy(chaine,((Arc)a)->x->nom);
+	char* chaine=((Arc)a)->x->nom;
+	//strcpy(chaine,((Arc)a)->x->nom);
 	return strcmp(chaine,(char*)string);
 }
 //3.4 ajout d'entites et de relations
@@ -452,6 +446,23 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 // Exercice 4: Explorer les relations entre personnes
 
 //aux
+
+/*void sommetFree(Sommet x){
+	if (x==NULL){
+		return ;
+	}
+	else{
+		listeg arcs=x->larcs;
+		while(arcs!=NULL){
+			Arc arcCourant=(Arc)arcs->val;
+			Entite entiteCourante=(Entite)arcCourant->x;
+			free(entiteCourante);
+			arcs=suptete(arcs);
+
+		}
+	}
+
+}*/
 Sommet trouveOuNULLSommet(Relations g, char* x) {
     if (g == NULL || g->lnoeuds == NULL) {
         fprintf(stderr, "Le graphe est vide\n");
@@ -526,8 +537,10 @@ bool existeRelation(Relations g,char* x,char* y){
         //fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
         return false;
     }
-
+	detruire(xdansY);
+	detruire(ydansX);
 	return true;
+	
 }
 
 
@@ -807,7 +820,10 @@ int est_present(listeg lst, void* x, int(*cmp)(const char*, const char*)) {
 }
 
 void affiche_degre_relations(Relations r, char *x) {
-
+	if (r==NULL){
+		fprintf(stderr,"Le graphe est vide");
+		return ;
+	}
 	//on vérifie si x apparient au sommet ou pas 
     Sommet sommetX = trouveOuNULLSommet(r, x);
     if (sommetX == NULL) {
@@ -825,17 +841,20 @@ void affiche_degre_relations(Relations r, char *x) {
     dejAffiche = adjqueue(dejAffiche, (void*)x);
 
     int degre = 1;
+	//int nbitérationsafficher=0;
+    while (!estvide(file)) {
 
-
-    while (file) {
 		printf("-- %d\n", degre);
+		
         listeg relations = en_relation(r, (char*)file->val); //on examine ses relations de chaque tete de file
 		//on commence ainsi par x
 
-		file=suptete(file); //on le supprime 
-
+		file=suptete(file); //on le supprime après avoir cherché ses relations
+		
+		
+		
         for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
-			//file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
+			///file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
             Arc relationcourante = (Arc)tmp->val;
             char *nomRelation = relationcourante->x->nom;
 
@@ -850,71 +869,9 @@ void affiche_degre_relations(Relations r, char *x) {
         }
 		degre++;
     }
+	
 }
 
-/*
-void affiche_degre_relations(Relations r, char *x)
-{
-	Sommet sommetX=trouveOuNULLSommet(r,x);
-	if(sommetX==NULL){
-		fprintf(stderr,"%s n'appartient pas au graphe",x);
-		return ;
-	}
-	printf("%s\n",x);
-	int degre=1; //avant de parcourir le dégré vaut 1
-
-	//initialisation de ma liste d'éléments parcourus
-	listeg dejAffiche=listegnouv(); //liste d'entités à traite
-	//initialisaiton de ma file , j'utilise une liste dont le comportement s'assimile à une file vu que j'ajoute en queue et je supprime en tete
-	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
-
-	//on ajoute x dans la file et dans dejaAffiche //contiennent de char* castés en void*
-	file=adjqueue(file,(void*)x); //on ajoute l'élément de début dans la file
-	dejAffiche=adjqueue(dejAffiche,(void*)x);
-	
-
-	//on parcourt la file d'éléments à traiter
-	while(!estvide(file)){
-
-		//extraction du nom de l'entité à traiter
-		char* nomATraiter;
-		nomATraiter=(char*)tete(file);
-		printf("on doit traiter maintenant :%s",nomATraiter);
-		file=suptete(file);//on supprime l'élément à traiter dans la file
-
-		if (strcmp(nomATraiter,x)!=0){
-			printf(" %s\n",nomATraiter); //affichage particulier avec alinéa pour tous les sommets du graphe
-		}
-
-		printf("-- %d\n",degre); //on affiche le dégré avant de parcourir les relations correspondant à ce degré
-
-		//on extrait les sommets des éléments à traiter
-		listeg relationsdegreCourant=en_relation(r,nomATraiter); //on affiche les larcs du sommet 
-		//pour chaque sommet direct on vérifie s'il estdejaVu
-
-		listeg tmp=relationsdegreCourant; //tampon de parcours des arcs de relation de x et y
-
-		while(tmp!=NULL){ 
-			//on parccourt la liste des Arcs en relation avec la tete de la file qu'on a supprimée car en_relation renvoie une liste d'arcs
-
-			Arc relationcourante=(Arc)tmp->val;
-			char nomCourantEnRelation[LONG_NOM_MAX];
-			strcpy(nomCourantEnRelation,relationcourante->x->nom);
-			//if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){}
-
-			//printf("est vide f")
-			if (!est_present(dejAffiche,(void*)nomCourantEnRelation,strcmp)){//n'appartient pas  à dejAfficher
-				printf(" %s\n",nomCourantEnRelation);
-				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
-				file=adjqueue(file,(void*)nomCourantEnRelation);
-			}
-			tmp=tmp->suiv; //on passe à la relation suivante
-		}
-		//après avoir fini de parcourir tous les éléments de la liste
-		degre++;
-	}
-}*/
-//TEST DU PROFESSEUR
 
 int main()
 {
@@ -978,6 +935,7 @@ int main()
 	}
     affiche_degre_relations(r, tabe[3]);
 	relationFree(&r);
+	//affiche_degre_relations(r, tabe[3]);
 	printf("\nPRESS RETURN\n");
 	char buff[64]; fscanf(stdin, "%s", buff);
     return 0;
