@@ -855,30 +855,40 @@ void affiche_degre_relations(Relations r, char *x)
 		exit(1);
 	}
 
-	//on affiche ainsi le sommet x
+	//on affiche ainsi le sommet principal
 	printf("%s",x);
-	int degre=0;
+	int degre=1; //avant de parcourir le dégré vaut 1
 
+
+	//initialisation de ma liste d'éléments parcourus
 	listeg dejAffiche=listegnouv(); //liste d'entités à traiter
+
+	//initialisaiton de ma file , j'utilise une liste dont le comportement s'assimile à une file vu que j'ajoute en queue et je supprime en tete
 	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
 	
 	//on ajoute x dans la file et dans dejaAffiche
 	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
 	dejAffiche=adjqueue(dejAffiche,(void*)x);
 
+
+
+	//on parcourt la file d'éléments à traiter
 	while(!estvide(file)){
-		//tant qu'il y a des éléments à traiter
 		char nomATraiter[LONG_NOM_MAX];
 		void* teteATraiter=tete(file); //on extrait la tete
-
+		file=suptete(file);//on supprime la teteATraiter de la file
 
 		if (teteATraiter != NULL) {
 			//on caste la tete à traiter en char* pour examiner ses relations directes avec la fonction en_relation
 			strcpy(nomATraiter,(char*)teteATraiter);
 		}
-		file=suptete(file);//on supprime la teteATraiter 
-		degre++;
+		else{
+			fprintf(stderr,"tete de la file mal extraite");
+			return;
+		}
 
+		printf("%s",nomATraiter);
+		
 		printf("-- %d",degre); //on affiche le dégré
 
 		//de cette tete on trouve le sommets directs,
@@ -889,28 +899,34 @@ void affiche_degre_relations(Relations r, char *x)
 		listeg tmp=relationsdegreCourant; //tampon de parcours des arcs de relation de x et y
 
 		while(tmp!=NULL){ 
-			//on parccourt la liste des Arcs en relation avec la tete de la file qu'on a supprimée
+			//on parccourt la liste des Arcs en relation avec la tete de la file qu'on a supprimée car en_relation renvoie une liste d'arcs
 
 			Arc relationcourante=(Arc)tmp->val;
 			char nomCourantEnRelation[LONG_NOM_MAX];
 			strcpy(nomCourantEnRelation,relationcourante->x->nom);
 
-			if (estvide(rech_str(dejAffiche,tmp->val,strcmp))){//n'appartient pas  à dejAffiche
+			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
 				file=adjqueue(file,(void*)nomCourantEnRelation);
 				//Arc  arcAfficher=(Arc)tmp->val;
 				//char* nomAfficher=arcAfficher->x->nom;
 				printf("%s",nomCourantEnRelation);
+
+				/*essai débogage
+
 				if (tmp->val==NULL){
 					printf("tmp->val est null");
 				}
 				else{
-					printf("tmp n'et pas null");
-				}
+					printf("tmp n'est pas null");
+				}j'ai bien vérifie les valeurs ne sont pas nulles*/
+
 				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
 			}
 			tmp=tmp->suiv;
 		}
+		//on augmente le degré après avoir exploré toutes les relations directes du sommet courant
+		degre++;
 	}
 }
 
