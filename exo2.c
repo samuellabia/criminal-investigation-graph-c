@@ -871,13 +871,22 @@ void affiche_degre_relations(Relations r, char *x)
 
 	//on parcourt la file d'éléments à traiter
 	while(!estvide(file)){
+	 /*Arc relationcourante=(Arc)tmp->val;
+	char nomCourantEnRelation[LONG_NOM_MAX];
+	strcpy(nomCourantEnRelation,relationcourante->x->nom);*/
+
+
 		char nomATraiter[LONG_NOM_MAX];
-		void* teteATraiter=tete(file); //on extrait la tete , or n'oublions pas que nous ajoutions ici des 
+
+
+		void* teteATraiter=tete(file); //on extrait la tete qui est un void* correspond au pointeur de arcs de relations 
+		//donc on caste en arc tout d'abord
+		Arc arcteteATraiter=(Arc)teteATraiter;
 		file=suptete(file);//on supprime la teteATraiter de la file
 
-		if (teteATraiter != NULL) {
+		if (arcteteATraiter != NULL) {
 			//on caste la tete à traiter en char* pour examiner ses relations directes avec la fonction en_relation
-			strcpy(nomATraiter,(char*)teteATraiter);
+			strcpy(nomATraiter,arcteteATraiter->x->nom);
 			//pour le déboguage
 			printf("Nom à traiter  à ce niveau: %s\n",nomATraiter);
 			
@@ -907,11 +916,11 @@ void affiche_degre_relations(Relations r, char *x)
 
 			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
-				file=adjqueue(file,(void*)nomCourantEnRelation);
-				//file=adjqueue(file,(void*)tmp->val);
+				//file=adjqueue(file,(void*)nomCourantEnRelation);
+				file=adjqueue(file,(void*)tmp->val);
 				printf(" %s\n",nomCourantEnRelation);
-				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
-				//dejAffiche=adjqueue(dejAffiche,tmp->val);
+				//dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
+				dejAffiche=adjqueue(dejAffiche,tmp->val);
 
 
 				//Arc  arcAfficher=(Arc)tmp->val;
