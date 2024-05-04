@@ -477,7 +477,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 		return (Sommet)trouve->val;
 
 	}
-	//free(trouve);
+	free(trouve);
 }
 
 Arc trouveOuNULLArc(Relations g,char* x, char*y){
