@@ -906,11 +906,12 @@ void affiche_degre_relations(Relations r, char *x)
 
 			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
-				file=adjqueue(file,(void*)nomCourantEnRelation);
+				file=adjqueue(file,tmp->val);
+				dejAffiche=adjqueue(dejAffiche,tmp->val);
+				printf("%s\n",nomCourantEnRelation);
 				//Arc  arcAfficher=(Arc)tmp->val;
 				//char* nomAfficher=arcAfficher->x->nom;
-				printf("%s\n",nomCourantEnRelation);
-
+				
 				/*essai débogage
 
 				if (tmp->val==NULL){
@@ -921,7 +922,7 @@ void affiche_degre_relations(Relations r, char *x)
 				}j'ai bien vérifie les valeurs ne sont pas nulles*/
 
 				//on ajoute dans dejaAffiche , aussi bien que dans la file
-				dejAffiche=adjqueue(dejAffiche,tmp->val);
+				//dejAffiche=adjqueue(dejAffiche,tmp->val);
 				//file=adjqueue(file,tmp->val);
 
 			}
