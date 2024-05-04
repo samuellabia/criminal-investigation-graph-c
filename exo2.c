@@ -377,7 +377,6 @@ int compArc(void *a, void *string)
 	strcpy(chaine,((Arc)a)->x->nom);
 	return strcmp(chaine,(char*)string);
 }
-
 //3.4 ajout d'entites et de relations
 void adjEntite(Relations g, char *nom, etype t)
 {
@@ -835,10 +834,22 @@ affiche_degre_relationsf(Relations r,char* x,listeg file,listeg dejAffiche){
 	}
 	
 }*/
+
+
+//
+listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //rechercher un void dans ma listedejaVU avec ma file pour le parcours du graphe
+	listeg resultat=listegnouv();
+    while(lst){
+		//printf("Recherche : %s\n", (char*)x); debogage
+        if (cmp((const char*)lst->val,(const char*)x)==0){
+        	resultat=adjtete(resultat,lst->val);
+        }
+        lst=lst->suiv;
+    }
+    return resultat;
+}
 void affiche_degre_relations(Relations r, char *x)
 {
-
-
 	Sommet sommetX=trouveOuNULLSommet(r,x);
 	if(sommetX==NULL){
 		fprintf(stderr,"%s n'appartient pas au graphe",x);
@@ -853,26 +864,54 @@ void affiche_degre_relations(Relations r, char *x)
 	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
 	
 	//on ajoute x dans la file et dans dejaVu
-	file=adjqueue(file,x); //on ajjoute x dans la file
-	dejAffiche=adjqueue(dejAffiche,x);
+	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
+	dejAffiche=adjqueue(dejAffiche,(void*)x);
 
-	
 	while(!estvide(file)){
 		//tant qu'il y a des éléments à traiter
-		listeg teteATraiter=tete(file); //on extrait la tete
+		char nomATraiter[LONG_NOM_MAX];
+		void* teteATraiter=tete(file); //on extrait la tete
+		/*Arc ArcATraiter=(Arc)teteATraiter->val;
+		char nomATraiter[LONG_NOM_MAX]="";
+		strcpy(nomATraiter,ArcATraiter->x->nom);*/
+
+
+		//verificartions
+
+
+		if (teteATraiter != NULL) {
+			//on doit trouver l'entité qui correpond au void*
+			//on caste la tete à traiter en char*
+			strcpy(nomATraiter,(char*)teteATraiter);
+        /*Arc ArcATraiter = (Arc)teteATraiter->val;
+        if (ArcATraiter != NULL) {
+            // Vérification de la taille de la chaîne à copier
+            if (strlen(ArcATraiter->x->nom) < LONG_NOM_MAX) {
+                strcpy(nomATraiter, ArcATraiter->x->nom);
+                // Affichage ou traitement supplémentaire
+            } else {
+                fprintf(stderr, "Erreur : la longueur du nom dépasse la taille maximale.\n");
+            }
+        } else {
+            fprintf(stderr, "Erreur : pointeur nul détecté.\n");
+        }
+    } else {
+        fprintf(stderr, "Erreur : pointeur nul détecté.\n");
+    }*/
+
 		file=suptete(file);//on supprime la teteATraiter
 		degre++;
 
 		printf("-- %d",degre); //on affiche le dégré
 
 		//de cette tete on trouve le sommets directs,
-		listeg relationdegreCourant=en_relation(r,teteATraiter->val); //on affiche les larcs du sommet
-
+		listeg relationsdegreCourant=en_relation(r,nomATraiter); //on affiche les larcs du sommet
 		//pour chaque sommet direct on vérifie s'il estdejaVu
-		listeg tmp=relationdegreCourant; //tampon de parcours
-		while(tmp!=NULL){
+		listeg tmp=relationsdegreCourant; //tampon de parcours
+		while(tmp!=NULL){ //on parccourt la liste des Arcs en relation avec 
 			//si tmp.val st dans dejaVu
-			if (estvide(rech(dejAffiche,tmp->val,compArc))){//n'appartient pas  à dejAffiche
+
+			if (estvide(rech_str(dejAffiche,tmp->val,strcmp))){//n'appartient pas  à dejAffiche
 				file=adjqueue(file,tmp->val);
 				Arc  arcAfficher=(Arc)tmp->val;
 				char* nomAfficher=arcAfficher->x->nom;
@@ -883,6 +922,7 @@ void affiche_degre_relations(Relations r, char *x)
 		}
 	}
 	
+	}
 
 
 
