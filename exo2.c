@@ -815,9 +815,9 @@ void affiche_degre_relations(Relations r, char *x) {
 		return ;
     }
 
-    printf("%s\n", x); //On affiche le premier élém
-    //printf("-- 1\n");
+    printf("%s\n", x); //On affiche l'élément de base de notre parcours
 
+	//initialisation de la file et de la liste 
     listeg dejAffiche = listegnouv();
     listeg file = listegnouv();
 
@@ -826,24 +826,26 @@ void affiche_degre_relations(Relations r, char *x) {
 
     int degre = 1;
 
-    while (file) {
-        printf("-- %d\n", degre);
 
-        listeg relations = en_relation(r, (char*)file->val);
+    while (file) {
+        
+		printf("-- %d\n", degre);
+        listeg relations = en_relation(r, (char*)file->val); //on examine ses relations
+		file=suptete(file); //on le supprime de la file
 
         for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
+			file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
             Arc relationcourante = (Arc)tmp->val;
             char *nomRelation = relationcourante->x->nom;
-
+		
             if (!est_present(dejAffiche, (void*)nomRelation, strcmp)) {
                 printf(" %s\n", nomRelation);
                 file = adjqueue(file, (void*)nomRelation);
                 dejAffiche = adjqueue(dejAffiche, (void*)nomRelation);
             }
+			
         }
-
-        file = suptete(file);
-        degre++;
+		degre++;
     }
 }
 
