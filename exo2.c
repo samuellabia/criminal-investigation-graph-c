@@ -867,7 +867,7 @@ void affiche_degre_relations(Relations r, char *x)
 	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
 	dejAffiche=adjqueue(dejAffiche,(void*)x);
 
-
+	//contiennent de char* castés en void*
 
 	//on parcourt la file d'éléments à traiter
 	while(!estvide(file)){
@@ -877,14 +877,16 @@ void affiche_degre_relations(Relations r, char *x)
 
 
 		char nomATraiter[LONG_NOM_MAX];
+		strcpy(nomATraiter,(char*)file->val);
 
 
-		void* teteATraiter=tete(file); //on extrait la tete qui est un void* correspond au pointeur de arcs de relations 
+		//void* teteATraiter=tete(file); 
+		//on extrait la tete qui est un void* correspond au pointeur de arcs de relations 
 		//donc on caste en arc tout d'abord
-		Arc arcteteATraiter=(Arc)teteATraiter;
+		//Arc arcteteATraiter=(Arc)file->val;
 		file=suptete(file);//on supprime la teteATraiter de la file
 
-		if (arcteteATraiter != NULL) {
+		/*if (arcteteATraiter != NULL) {
 			//on caste la tete à traiter en char* pour examiner ses relations directes avec la fonction en_relation
 			strcpy(nomATraiter,arcteteATraiter->x->nom);
 			//pour le déboguage
@@ -894,7 +896,7 @@ void affiche_degre_relations(Relations r, char *x)
 		else{
 			fprintf(stderr,"tete de la file mal extraite");
 			return;
-		}
+		}*/
 
 		printf("%s\n",nomATraiter);
 		
