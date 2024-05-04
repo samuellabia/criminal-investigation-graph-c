@@ -333,8 +333,7 @@ int compEntite(void *e, void *string)
 
 
 int compSommet(void *s, void *string)
-{
-    if (s == NULL) {
+{if (s == NULL) {
         fprintf(stderr,"Erreur : Pointeur s est nul.\n");
         return -1;
     }
@@ -350,8 +349,9 @@ int compSommet(void *s, void *string)
         return -1;
     }
 
-    char chaine[LONG_NOM_MAX];
-	strcpy(chaine,(((Sommet)s)->x)->nom);
+    //char chaine[LONG_NOM_MAX];
+	char* chaine=((Sommet)s)->x->nom;
+	//strcpy(chaine,(((Sommet)s)->x)->nom);
     return strcmp(chaine, (char*)string);
 }
 
@@ -490,7 +490,7 @@ Arc trouveOuNULLArc(Relations g,char* x, char*y){
 // 4.1 listes de relations
 listeg en_relation(Relations g, char *x)
 {
-	if(g==NULL){
+	if(g==NULL || x==NULL){
 		return NULL;
 	}
 	//caster x en void
@@ -806,6 +806,46 @@ int est_present(listeg lst, void* x, int(*cmp)(const char*, const char*)) {
     return 0;
 }
 
+void affiche_degre_relations(Relations r, char *x) {
+    Sommet sommetX = trouveOuNULLSommet(r, x);
+    if (sommetX == NULL) {
+        fprintf(stderr, "%s n'appartient pas au graphe", x);
+        exit(1);
+    }
+
+    printf("%s\n", x); //On affiche le premier élém
+    printf("-- 1\n");
+
+    listeg dejAffiche = NULL;
+    listeg file = NULL;
+
+    file = adjqueue(file, (void*)x);
+    dejAffiche = adjqueue(dejAffiche, (void*)x);
+
+    int degre = 2;
+
+    while (file) {
+        printf("-- %d\n", degre);
+
+        listeg relations = en_relation(r, (char*)file->val);
+
+        for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
+            Arc relationcourante = (Arc)tmp->val;
+            char *nomRelation = relationcourante->x->nom;
+
+            if (!est_present(dejAffiche, (void*)nomRelation, strcmp)) {
+                printf(" %s\n", nomRelation);
+                file = adjqueue(file, (void*)nomRelation);
+                dejAffiche = adjqueue(dejAffiche, (void*)nomRelation);
+            }
+        }
+
+        file = suptete(file);
+        degre++;
+    }
+}
+
+/*
 void affiche_degre_relations(Relations r, char *x)
 {
 	Sommet sommetX=trouveOuNULLSommet(r,x);
@@ -817,29 +857,31 @@ void affiche_degre_relations(Relations r, char *x)
 	int degre=1; //avant de parcourir le dégré vaut 1
 
 	//initialisation de ma liste d'éléments parcourus
-	listeg dejAffiche=listegnouv(); //liste d'entités à traiter
-
+	listeg dejAffiche=listegnouv(); //liste d'entités à traite
 	//initialisaiton de ma file , j'utilise une liste dont le comportement s'assimile à une file vu que j'ajoute en queue et je supprime en tete
 	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
-	
+
 	//on ajoute x dans la file et dans dejaAffiche //contiennent de char* castés en void*
-	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
+	file=adjqueue(file,(void*)x); //on ajoute l'élément de début dans la file
 	dejAffiche=adjqueue(dejAffiche,(void*)x);
+	
 
 	//on parcourt la file d'éléments à traiter
 	while(!estvide(file)){
 
+		//extraction du nom de l'entité à traiter
 		char* nomATraiter;
 		nomATraiter=(char*)tete(file);
-		file=suptete(file);//on supprime la teteATraiter de la file
+		printf("on doit traiter maintenant :%s",nomATraiter);
+		file=suptete(file);//on supprime l'élément à traiter dans la file
 
 		if (strcmp(nomATraiter,x)!=0){
-			printf(" %s\n",nomATraiter);
+			printf(" %s\n",nomATraiter); //affichage particulier avec alinéa pour tous les sommets du graphe
 		}
 
-		printf("-- %d\n",degre); //on affiche le dégré
+		printf("-- %d\n",degre); //on affiche le dégré avant de parcourir les relations correspondant à ce degré
 
-		//de cette tete on trouve le sommets directs,
+		//on extrait les sommets des éléments à traiter
 		listeg relationsdegreCourant=en_relation(r,nomATraiter); //on affiche les larcs du sommet 
 		//pour chaque sommet direct on vérifie s'il estdejaVu
 
@@ -853,17 +895,18 @@ void affiche_degre_relations(Relations r, char *x)
 			strcpy(nomCourantEnRelation,relationcourante->x->nom);
 			//if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){}
 
+			//printf("est vide f")
 			if (!est_present(dejAffiche,(void*)nomCourantEnRelation,strcmp)){//n'appartient pas  à dejAfficher
 				printf(" %s\n",nomCourantEnRelation);
-				file=adjqueue(file,(void*)nomCourantEnRelation);
 				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
+				file=adjqueue(file,(void*)nomCourantEnRelation);
 			}
 			tmp=tmp->suiv; //on passe à la relation suivante
 		}
+		//après avoir fini de parcourir tous les éléments de la liste
 		degre++;
 	}
-}
-
+}*/
 //TEST DU PROFESSEUR
 
 int main()
