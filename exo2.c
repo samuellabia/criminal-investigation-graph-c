@@ -847,6 +847,7 @@ listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //recher
     }
     return resultat;
 }
+
 void affiche_degre_relations(Relations r, char *x)
 {
 	Sommet sommetX=trouveOuNULLSommet(r,x);
@@ -855,8 +856,6 @@ void affiche_degre_relations(Relations r, char *x)
 		exit(1);
 	}
 
-	//on affiche ainsi le sommet principal
-	printf("%s",x);
 	int degre=1; //avant de parcourir le dégré vaut 1
 
 
@@ -887,9 +886,9 @@ void affiche_degre_relations(Relations r, char *x)
 			return;
 		}
 
-		printf("%s",nomATraiter);
+		printf("%s\n",nomATraiter);
 		
-		printf("-- %d",degre); //on affiche le dégré
+		printf("-- %d\n",degre); //on affiche le dégré
 
 		//de cette tete on trouve le sommets directs,
 		listeg relationsdegreCourant=en_relation(r,nomATraiter); //on affiche les larcs du sommet
@@ -922,11 +921,11 @@ void affiche_degre_relations(Relations r, char *x)
 				}j'ai bien vérifie les valeurs ne sont pas nulles*/
 
 				//on ajoute dans dejaAffiche , aussi bien que dans la file
-				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
-				file=adjqueue(file,(void*)nomCourantEnRelation);
+				dejAffiche=adjqueue(dejAffiche,tmp->val);
+				//file=adjqueue(file,tmp->val);
 
 			}
-			tmp=tmp->suiv;
+			tmp=tmp->suiv; //on passe à la relation suivante
 		}
 		//on augmente le degré après avoir exploré toutes les relations directes du sommet courant
 		degre++;
