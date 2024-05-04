@@ -828,22 +828,25 @@ void affiche_degre_relations(Relations r, char *x) {
 
 
     while (file) {
-        
 		printf("-- %d\n", degre);
-        listeg relations = en_relation(r, (char*)file->val); //on examine ses relations
-		file=suptete(file); //on le supprime de la file
+        listeg relations = en_relation(r, (char*)file->val); //on examine ses relations de chaque tete de file
+		//on commence ainsi par x
+
+		file=suptete(file); //on le supprime 
 
         for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
-			file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
+			//file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
             Arc relationcourante = (Arc)tmp->val;
             char *nomRelation = relationcourante->x->nom;
-		
-            if (!est_present(dejAffiche, (void*)nomRelation, strcmp)) {
-                printf(" %s\n", nomRelation);
-                file = adjqueue(file, (void*)nomRelation);
-                dejAffiche = adjqueue(dejAffiche, (void*)nomRelation);
-            }
+
 			
+
+            if (!est_present(dejAffiche, (void*)nomRelation, strcmp)) {
+				printf(" %s\n", nomRelation); //on affiche les relations à chaque niveau ici x
+                
+                file = adjqueue(file, (void*)nomRelation);//on n'ajoutera plus rien
+                dejAffiche = adjqueue(dejAffiche, (void*)nomRelation); //on ajoutera
+            }
         }
 		degre++;
     }
