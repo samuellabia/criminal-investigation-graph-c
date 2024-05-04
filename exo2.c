@@ -156,14 +156,15 @@ void detruire(listeg lst)
 listeg rech(listeg lst,
  void *x, int(*comp)(void *, void *))
 {
-    listeg resultat=listegnouv();
 
-    while(lst){
+    listeg resultat=listegnouv();
+	listeg tmp=lst;
+    while(tmp){
 		//printf("Recherche : %s\n", (char*)x); debogage
         if (comp(lst->val,x)==0){
-        	resultat=adjtete(resultat,lst->val);
+        	resultat=adjtete(resultat,tmp->val);
         }
-        lst=lst->suiv;
+        tmp=tmp->suiv;
     }
     return resultat;
 }
@@ -839,12 +840,13 @@ affiche_degre_relationsf(Relations r,char* x,listeg file,listeg dejAffiche){
 //
 listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //rechercher un void dans ma listedejaVU avec ma file pour le parcours du graphe
 	listeg resultat=listegnouv();
-    while(lst){
+	listeg tmp=lst;
+    while(tmp){
 		//printf("Recherche : %s\n", (char*)x); debogage
-        if (cmp((const char*)lst->val,(const char*)x)==0){
-        	resultat=adjtete(resultat,lst->val);
+        if (cmp((const char*)tmp->val,(const char*)x)==0){
+        	resultat=adjtete(resultat,tmp->val);
         }
-        lst=lst->suiv;
+        tmp=tmp->suiv;
     }
     return resultat;
 }
@@ -871,34 +873,13 @@ void affiche_degre_relations(Relations r, char *x)
 		//tant qu'il y a des éléments à traiter
 		char nomATraiter[LONG_NOM_MAX];
 		void* teteATraiter=tete(file); //on extrait la tete
-		/*Arc ArcATraiter=(Arc)teteATraiter->val;
-		char nomATraiter[LONG_NOM_MAX]="";
-		strcpy(nomATraiter,ArcATraiter->x->nom);*/
-
-
-		//verificartions
 
 
 		if (teteATraiter != NULL) {
 			//on doit trouver l'entité qui correpond au void*
 			//on caste la tete à traiter en char*
 			strcpy(nomATraiter,(char*)teteATraiter);
-        /*Arc ArcATraiter = (Arc)teteATraiter->val;
-        if (ArcATraiter != NULL) {
-            // Vérification de la taille de la chaîne à copier
-            if (strlen(ArcATraiter->x->nom) < LONG_NOM_MAX) {
-                strcpy(nomATraiter, ArcATraiter->x->nom);
-                // Affichage ou traitement supplémentaire
-            } else {
-                fprintf(stderr, "Erreur : la longueur du nom dépasse la taille maximale.\n");
-            }
-        } else {
-            fprintf(stderr, "Erreur : pointeur nul détecté.\n");
-        }
-    } else {
-        fprintf(stderr, "Erreur : pointeur nul détecté.\n");
-    }*/
-
+        
 		file=suptete(file);//on supprime la teteATraiter
 		degre++;
 
@@ -923,23 +904,6 @@ void affiche_degre_relations(Relations r, char *x)
 	}
 	
 	}
-
-
-
-	//vérification que x appartient bien au sommet
-	
-	
-
-
-
-
-	//sinon on parcourt tous les sommets à part lui-meme, il s(agit d'une forme de parcours d'un graphe entier mais sns une suele entité)
-	//AVEC UNE FILE? AVEC UNE PILE?
-	//avec une pile? avec une file?
-
-	//àà chaque fois on affiche le dégré et 
-
-	//on parcourt tous les quoi? vu que pou rmoi une relation c'est juste 
 }
 
 
