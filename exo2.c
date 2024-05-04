@@ -101,12 +101,11 @@ listeg adjqueue(listeg lst, void *x)
         return queue;  // Si la liste est vide, le nouvel élément est la liste
     }
 
-	listeg copy=lst;
-	while(lst->suiv!=NULL){
-		copy=copy->suiv; //on parcourt la liste jusqu'à la fin
+	listeg courant=lst;
+	while(courant->suiv!=NULL){
+		courant=courant->suiv; //on parcourt la liste jusqu'à la fin
 	}
-	copy->suiv=queue; //on rattache la queue à la liste, dès qu'on arrive à la fin
-
+	courant->suiv=queue; //on rattache la queue à la liste, dès qu'on arrive à la fin
 	return lst;
 }
 
@@ -117,7 +116,7 @@ listeg suptete(listeg lst)
 		exit(1);
 	}
 	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
-    //free(lst->val);
+    //free(lst->val) non car val n'est pas créé par allocation dynamique;
 	free(lst);
 	return apres;
 }
@@ -467,6 +466,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 		return (Sommet)trouve->val;
 
 	}
+	//free(trouve);
 }
 
 Arc trouveOuNULLArc(Relations g,char* x, char*y){
@@ -835,8 +835,6 @@ affiche_degre_relationsf(Relations r,char* x,listeg file,listeg dejAffiche){
 	
 }*/
 
-
-//
 listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //rechercher un void dans ma listedejaVU avec ma file pour le parcours du graphe
 	listeg resultat=listegnouv();
 	listeg tmp=lst;
@@ -864,7 +862,7 @@ void affiche_degre_relations(Relations r, char *x)
 	listeg dejAffiche=listegnouv(); //liste d'entités à traiter
 	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
 	
-	//on ajoute x dans la file et dans dejaVu
+	//on ajoute x dans la file et dans dejaAffiche
 	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
 	dejAffiche=adjqueue(dejAffiche,(void*)x);
 
@@ -875,11 +873,10 @@ void affiche_degre_relations(Relations r, char *x)
 
 
 		if (teteATraiter != NULL) {
-			//on doit trouver l'entité qui correpond au void*
-			//on caste la tete à traiter en char*
+			//on caste la tete à traiter en char* pour examiner ses relations directes avec la fonction en_relation
 			strcpy(nomATraiter,(char*)teteATraiter);
-        
-		file=suptete(file);//on supprime la teteATraiter
+		}
+		file=suptete(file);//on supprime la teteATraiter 
 		degre++;
 
 		printf("-- %d",degre); //on affiche le dégré
@@ -887,21 +884,33 @@ void affiche_degre_relations(Relations r, char *x)
 		//de cette tete on trouve le sommets directs,
 		listeg relationsdegreCourant=en_relation(r,nomATraiter); //on affiche les larcs du sommet
 		//pour chaque sommet direct on vérifie s'il estdejaVu
-		listeg tmp=relationsdegreCourant; //tampon de parcours
-		while(tmp!=NULL){ //on parccourt la liste des Arcs en relation avec 
-			//si tmp.val st dans dejaVu
+		
+
+		listeg tmp=relationsdegreCourant; //tampon de parcours des arcs de relation de x et y
+
+		while(tmp!=NULL){ 
+			//on parccourt la liste des Arcs en relation avec la tete de la file qu'on a supprimée
+
+			Arc relationcourante=(Arc)tmp->val;
+			char nomCourantEnRelation[LONG_NOM_MAX];
+			strcpy(nomCourantEnRelation,relationcourante->x->nom);
 
 			if (estvide(rech_str(dejAffiche,tmp->val,strcmp))){//n'appartient pas  à dejAffiche
-				file=adjqueue(file,tmp->val);
-				Arc  arcAfficher=(Arc)tmp->val;
-				char* nomAfficher=arcAfficher->x->nom;
-				printf("%s",nomAfficher);
-				dejAffiche=adjqueue(dejAffiche,tmp->val);
+			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
+				file=adjqueue(file,(void*)nomCourantEnRelation);
+				//Arc  arcAfficher=(Arc)tmp->val;
+				//char* nomAfficher=arcAfficher->x->nom;
+				printf("%s",nomCourantEnRelation);
+				if (tmp->val==NULL){
+					printf("tmp->val est null");
+				}
+				else{
+					printf("tmp n'et pas null");
+				}
+				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
 			}
 			tmp=tmp->suiv;
 		}
-	}
-	
 	}
 }
 
