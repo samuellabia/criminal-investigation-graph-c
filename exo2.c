@@ -156,12 +156,11 @@ void detruire(listeg lst)
 listeg rech(listeg lst,
  void *x, int(*comp)(void *, void *))
 {
-
     listeg resultat=listegnouv();
 	listeg tmp=lst;
     while(tmp){
 		//printf("Recherche : %s\n", (char*)x); debogage
-        if (comp(lst->val,x)==0){
+        if (comp(tmp->val,x)==0){
         	resultat=adjtete(resultat,tmp->val);
         }
         tmp=tmp->suiv;
@@ -844,7 +843,7 @@ listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //recher
     while(tmp){
 		//printf("Recherche : %s\n", (char*)x); debogage
         if (cmp((const char*)tmp->val,(const char*)x)==0){
-        	resultat=adjtete(resultat,tmp->val);
+        	resultat=adjtete(resultat,(tmp->val));
         }
         tmp=tmp->suiv;
     }
