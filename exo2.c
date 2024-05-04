@@ -857,7 +857,6 @@ void affiche_degre_relations(Relations r, char *x)
 
 	int degre=1; //avant de parcourir le dégré vaut 1
 
-
 	//initialisation de ma liste d'éléments parcourus
 	listeg dejAffiche=listegnouv(); //liste d'entités à traiter
 
@@ -905,8 +904,10 @@ void affiche_degre_relations(Relations r, char *x)
 
 			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
-				file=adjqueue(file,tmp->val);
-				printf(" %s\n",nomCourantEnRelation);
+				//file=adjqueue(file,(void*)nomCourantEnRelation);
+				file=adjqueue(file,(void*)tmp->val);
+				printf(" %s\n",(char*)tmp->val);
+				//dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
 				dejAffiche=adjqueue(dejAffiche,tmp->val);
 
 
@@ -933,8 +934,6 @@ void affiche_degre_relations(Relations r, char *x)
 		degre++;
 	}
 }
-
-
 
 
 //TEST DU PROFESSEUR
