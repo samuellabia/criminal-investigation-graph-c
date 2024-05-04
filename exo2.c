@@ -473,11 +473,12 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 		//fprintf(stderr,"Le sommet %s ne fait pas partie du graphe\n",x);
 		return NULL;
 	}
+	
 	else{
+		free(trouve);
 		return (Sommet)trouve->val;
-
 	}
-	//free(trouve);
+	
 }
 
 Arc trouveOuNULLArc(Relations g,char* x, char*y){
@@ -493,7 +494,7 @@ Arc trouveOuNULLArc(Relations g,char* x, char*y){
 		fprintf(stderr,"y n'est pas un arc de x");
 		return NULL;
 	}
-
+	free(sommetX);
 	return (Arc)trouveY->val;
 }
 
