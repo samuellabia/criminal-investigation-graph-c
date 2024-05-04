@@ -910,7 +910,7 @@ void affiche_degre_relations(Relations r, char *x)
 				file=adjqueue(file,(void*)nomCourantEnRelation);
 				//Arc  arcAfficher=(Arc)tmp->val;
 				//char* nomAfficher=arcAfficher->x->nom;
-				printf("%s",nomCourantEnRelation);
+				printf("%s\n",nomCourantEnRelation);
 
 				/*essai débogage
 
@@ -921,7 +921,10 @@ void affiche_degre_relations(Relations r, char *x)
 					printf("tmp n'est pas null");
 				}j'ai bien vérifie les valeurs ne sont pas nulles*/
 
+				//on ajoute dans dejaAffiche , aussi bien que dans la file
 				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
+				file=adjqueue(file,(void*)nomCourantEnRelation);
+
 			}
 			tmp=tmp->suiv;
 		}
