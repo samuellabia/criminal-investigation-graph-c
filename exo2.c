@@ -855,6 +855,7 @@ void affiche_degre_relations(Relations r, char *x)
 		exit(1);
 	}
 
+	printf("%s\n",x);
 	int degre=1; //avant de parcourir le dégré vaut 1
 
 	//initialisation de ma liste d'éléments parcourus
@@ -863,11 +864,11 @@ void affiche_degre_relations(Relations r, char *x)
 	//initialisaiton de ma file , j'utilise une liste dont le comportement s'assimile à une file vu que j'ajoute en queue et je supprime en tete
 	listeg file=listegnouv(); //je définis une pile qui va utiliser la généricité des listeg elle contiendra les noms des Entités à afficher
 	
-	//on ajoute x dans la file et dans dejaAffiche
+	//on ajoute x dans la file et dans dejaAffiche //contiennent de char* castés en void*
 	file=adjqueue(file,(void*)x); //on ajjoute x dans la file
 	dejAffiche=adjqueue(dejAffiche,(void*)x);
 
-	//contiennent de char* castés en void*
+	
 
 	//on parcourt la file d'éléments à traiter
 	while(!estvide(file)){
@@ -898,8 +899,11 @@ void affiche_degre_relations(Relations r, char *x)
 			return;
 		}*/
 
-		printf("%s\n",nomATraiter);
+		if (strcmp(nomATraiter,x)!=0){
+			printf(" %s\n",nomATraiter);
+		}
 		
+
 		printf("-- %d\n",degre); //on affiche le dégré
 
 		//de cette tete on trouve le sommets directs,
@@ -918,28 +922,12 @@ void affiche_degre_relations(Relations r, char *x)
 
 			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
-				//file=adjqueue(file,(void*)nomCourantEnRelation);
-				file=adjqueue(file,(void*)tmp->val);
-				printf(" %s\n",nomCourantEnRelation);
-				//dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
-				dejAffiche=adjqueue(dejAffiche,tmp->val);
-
-
-				//Arc  arcAfficher=(Arc)tmp->val;
-				//char* nomAfficher=arcAfficher->x->nom;
-				
-				/*essai débogage
-
-				if (tmp->val==NULL){
-					printf("tmp->val est null");
-				}
-				else{
-					printf("tmp n'est pas null");
-				}j'ai bien vérifie les valeurs ne sont pas nulles*/
-
-				//on ajoute dans dejaAffiche , aussi bien que dans la file
-				//dejAffiche=adjqueue(dejAffiche,tmp->val);
 				//file=adjqueue(file,tmp->val);
+				file=adjqueue(file,(void*)nomCourantEnRelation);
+				dejAffiche=adjqueue(dejAffiche,(void*)nomCourantEnRelation);
+				printf(" %s\n",nomCourantEnRelation);
+				//dejAffiche=adjqueue(dejAffiche,tmp->val);
+				
 
 			}
 			tmp=tmp->suiv; //on passe à la relation suivante
