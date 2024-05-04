@@ -497,9 +497,8 @@ listeg en_relation(Relations g, char *x)
 	Sommet sommetX=trouveOuNULLSommet(g,x);//on cherche x dans la liste il n
 	if (sommetX==NULL){
 		fprintf(stderr,"pas de sommet ayant comme nom %s dans ce graphe\n",x);
-		exit(1);
+		return NULL;
 	}
-
 	// Retourner la liste des arêtes (relations) associées à l'entité x
 	return sommetX->larcs;
 }
@@ -907,8 +906,10 @@ void affiche_degre_relations(Relations r, char *x)
 			if (estvide(rech_str(dejAffiche,(void*)nomCourantEnRelation,strcmp))){//n'appartient pas  à dejAffiche
 			    //si ce nom a une relation directe avec la tete de la file et n'ets pas  encore affiché, alors on l'ajoute à la file et à deja
 				file=adjqueue(file,tmp->val);
+				printf(" %s\n",nomCourantEnRelation);
 				dejAffiche=adjqueue(dejAffiche,tmp->val);
-				printf("%s\n",nomCourantEnRelation);
+
+
 				//Arc  arcAfficher=(Arc)tmp->val;
 				//char* nomAfficher=arcAfficher->x->nom;
 				
