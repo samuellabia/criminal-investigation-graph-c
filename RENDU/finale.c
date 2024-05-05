@@ -110,7 +110,11 @@ listeg adjqueue(listeg lst, void *x)
 
 listeg suptete(listeg lst)
 {
-	if (lst==NULL || lst->suiv==NULL){
+	if (lst==NULL) {
+		return NULL;
+	}
+
+	if (lst->suiv==NULL){
 		return NULL;
 	}
 	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément;
@@ -261,24 +265,35 @@ void relationInit(Relations *g)
 
 
 void relationFree(Relations *g){
+	if (*g==NULL){
+		return ;
+	}
+
+	//detruire  de la liste de tous les noeuds
+	//pour un noeud
 
     listeg noeudCourant = (*g)->lnoeuds; //liste de  tous les noeuds du graphe
 
     while (noeudCourant != NULL) { //on parcourt tous les noeuds du graphe
 	//Pour chauq enoeud , on detruit ses arcs
         Sommet sommet = (Sommet)noeudCourant->val; //on trouve le sommet attaché au noeud
-        listeg arcCourant = sommet->larcs; //on parcourt ses arcs : ceux qui sont donc en relation avec le sommet
 
+
+		//libérer les arcs du sommet
+        listeg arcCourant = sommet->larcs; //on parcourt ses arcs : ceux qui sont donc en relation avec le sommet
 		while (arcCourant != NULL) {
             Arc arc = (Arc)arcCourant->val; //on
-			free(arc);
+			Entite entite=arc->x;
+			free(entite); //on libère l'entité de l'arc
+			free(arc); //on libère l'arc
             arcCourant = suptete(arcCourant);
         }
+		//libère l'entité du sommet
 		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
         free(sommet);
         noeudCourant = suptete(noeudCourant); //on supprim
     }
-    free(*g);
+    free(*g); //on libère le pointeur
     *g = NULL;
 }
 
@@ -287,12 +302,12 @@ void relationFree(Relations *g){
 int compEntiteType(void *e, void *type){
     if (e==NULL){
 		fprintf(stderr,"Erreur : Pointeur e est nul.\n");
-		return -1;
+		return 1;
 
 	}
 	if (((Entite)e)->nom==NULL){
 		fprintf(stderr,"Erreur : Pointeur (Entite)e->nom est nul.\n");
-		return -1;
+		return 1;
 
 	}
 	if (type==NULL){
@@ -311,17 +326,17 @@ int compEntite(void *e, void *string)
 
 	if (e==NULL){
 		fprintf(stderr,"Erreur : Pointeur e est nul.\n");
-		return -1;
+		return 1;
 
 	}
 	if (((Entite)e)->nom==NULL){
 		fprintf(stderr,"Erreur : Pointeur (Entite)e->nom est nul.\n");
-		return -1;
+		return 1;
 
 	}
 	if (string==NULL){
 		fprintf(stderr, "Erreur : Pointeur string est NULL.\n");
-        return -1;
+        return 1;
 	}
 
 	char* chaine = ((Entite)e)->nom;
@@ -332,18 +347,18 @@ int compEntite(void *e, void *string)
 int compSommet(void *s, void *string)
 {if (s == NULL) {
         fprintf(stderr,"Erreur : Pointeur s est nul.\n");
-        return -1;
+        return 1;
     }
 
     if (((Sommet)s)->x == NULL) {
 		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
-        return -1;
+        return 1;
         
     }
 
     if (((Sommet)s)->x->nom == NULL) {
         fprintf(stderr,"Erreur : Pointeur s est nul.\n");
-        return -1;
+        return 1;
     }
 	char* chaine=((Sommet)s)->x->nom;
     return strcmp(chaine, (char*)string);
@@ -353,16 +368,16 @@ int compArc(void *a, void *string)
 {
 	if (a == NULL) {
         fprintf(stderr,"Erreur : Pointeur  a est nul.\n");
-		return -1;
+		return 1;
     }
     if (((Arc)a)->x== NULL || (((Arc)a)->x)->nom == NULL) {
 		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
-		return -1;
+		return 1;
     }
 
 	if (string==NULL){
 		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
-		return -1;
+		return 1;
 
 	}
 	char* chaine=((Arc)a)->x->nom;
@@ -937,7 +952,7 @@ void affiche_degre_relations(Relations r, char *x) {
 		file=suptete(file); //on le supprime après avoir cherché ses relation
     }
 	detruire(file);
-	(dejAffiche);
+	detruire(dejAffiche);
 }
 
 int main()
@@ -949,7 +964,7 @@ int main()
 		"PEUGEOT 106" ,"1, RUE DE LA RUE","STRASBOURG" };
 	for (i = 0; i < 7; i++) adjEntite(r, tabe[i], PERSONNE);
 	adjEntite(r, tabe[7], OBJET);
-	adjEntite(r, tabe[8], ADRESSE);
+	adjEntite(r, tabe[8], ADRESSE); //?
 	adjEntite(r, tabe[9], VILLE);
 
 	// ajouter les relations de l'exemple
@@ -1000,7 +1015,7 @@ int main()
 		printf("\n");
 	}*/
 	affiche_degre_relations(r, tabe[3]);
-
+	//affiche_degre_relations(r, "JULIA");
 	relationFree(&r);
 
 	printf("\nPRESS RETURN\n");
