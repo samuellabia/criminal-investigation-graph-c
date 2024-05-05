@@ -764,6 +764,7 @@ void affichelg(listeg l, void(*aff)(void *))
 {
     if (l==NULL){
         fprintf(stderr,"la liste à afficher est nulle");
+		printf("\n");
         return;
     }
     listeg tmp=l;
@@ -927,7 +928,7 @@ int main()
 	}
 	printf("\n\n");
 
-	for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
+	/*for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
 	{
 		printf("<%s> et <%s> ont lien de parente: %s\n",
 			tabe[i], tabe[j], ont_lien_parente(r, tabe[i], tabe[j]) ? "vrai" : "faux");
@@ -947,7 +948,7 @@ int main()
 		printf("\n");
 	}
 
-	affiche_degre_relations(r, tabe[3]);
+	affiche_degre_relations(r, tabe[3]);*/
 
 	relationFree(&r);
 
