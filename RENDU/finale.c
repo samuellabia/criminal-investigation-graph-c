@@ -788,7 +788,7 @@ void afficheEntite(void *x)
     //pour accréder à la relation il faudra caster l'entié en arc
     //Arc associe=(Arc)entite;
     //char* relMin=islower(associe->t);
-    printf("  %s :%s\n",entite->nom,type);
+    printf("%s :%s\n",entite->nom,type);
 
 }
 
