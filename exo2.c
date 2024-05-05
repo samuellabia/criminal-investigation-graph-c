@@ -262,22 +262,27 @@ void relationInit(Relations *g)
 
 void relationFree(Relations *g){
 
+	if (*g==NULL){
+		fprintf(stderr,"Graphe vide");
+		return ;
+	}
+
     listeg noeudCourant = (*g)->lnoeuds; //liste de  tous les noeuds du graphe
-
-    while (noeudCourant != NULL) { //on parcourt tous les noeuds du graphe
-	//Pour chauq enoeud , on detruit ses arcs
+    while (noeudCourant != NULL) {
+	//Pour chauq enoeud , on detruit ses arcs,les entités et le sommet associé
         Sommet sommet = (Sommet)noeudCourant->val; //on trouve le sommet attaché au noeud
-        listeg arcCourant = sommet->larcs; //on parcourt ses arcs : ceux qui sont donc en relation avec le sommet
-
+         //on parcourt ses arcs : ceux qui sont donc en relation avec le sommet
+		listeg arcCourant = sommet->larcs;
 		while (arcCourant != NULL) {
-            Arc arc = (Arc)arcCourant->val; //on
+            Arc arc = (Arc)arcCourant->val;
+			free(arc->x);//on libère la mémoire de l'entité associée
 			free(arc);
-            arcCourant = suptete(arcCourant);
-            
+            arcCourant = suptete(arcCourant); 
         }
+
 		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
-        free(sommet);
-        noeudCourant = suptete(noeudCourant); //on supprim
+        free(sommet); //on libère la mémoire du sommet
+        noeudCourant = suptete(noeudCourant); //on supprime le noeud
     }
     free(*g);
     *g = NULL;
@@ -494,7 +499,7 @@ Arc trouveOuNULLArc(Relations g,char* x, char*y){
 		fprintf(stderr,"y n'est pas un arc de x");
 		return NULL;
 	}
-	free(sommetX);
+	//free(sommetX);
 	return (Arc)trouveY->val;
 }
 
@@ -872,6 +877,8 @@ void affiche_degre_relations(Relations r, char *x) {
     }
 	
 }
+
+
 
 
 int main()
