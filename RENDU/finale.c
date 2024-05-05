@@ -907,17 +907,15 @@ void affiche_degre_relations(Relations r, char *x) {
 
     //int degre = 1;
 	//int nbitérationsafficher=0;
-	int degre=longueur(file);
+	
 		
 	
     while (!estvide(file)) {
-		
+		int degre=longueur(file);
 		printf("-- %d\n", degre);
 		
         listeg relations = en_relation(r, (char*)file->val); //on examine ses relations de chaque tete de file
 		//on commence ainsi par x
-
-		file=suptete(file); //on le supprime après avoir cherché ses relations
 		
 		
 		
@@ -936,6 +934,7 @@ void affiche_degre_relations(Relations r, char *x) {
             }
         }
 		degre++;
+		file=suptete(file); //on le supprime après avoir cherché ses relation
     }
 	
 	detruire(file);
