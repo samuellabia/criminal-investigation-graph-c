@@ -567,9 +567,6 @@ listeg chemin2(Relations g, char *x, char *y)
 		return NULL;
 		
 	}
-    else if  (!existeRelation(g,x,y)){
-        return NULL;
-    }
 	//on parcourt le sommets sans modifier la ref originale
 	struct s_node* nodeCourant=g->lnoeuds;
 	while(nodeCourant!=NULL){
@@ -915,11 +912,68 @@ int main()
 	adjRelation(r, tabe[8], tabe[9], SITUE);
 
 
-	/*//for (i = 0; i < 10; i++){ //0 à 9 donc 10 fois TEST REUSSI
+	/*le test suivant réussi, m'affiche 
+	KARL est en relation avec:
+--propriétaire-->1, RUE DE LA RUE :adresse
+--propriétaire-->PEUGEOT 106 :objet
+--cousin/cousine-->CEDRIC :personne
+--connait-->CHLOE :personne
+--ami de-->CELINE :personne
+--frère ou sœur de-->LUDOVIC :personne
+
+LUDOVIC est en relation avec:
+--frère ou sœur de-->KARL :personne
+
+CELINE est en relation avec:
+--ami de-->KARL :personne
+
+CHLOE est en relation avec:
+--vit avec-->GILDAS :personne
+--connait-->KARL :personne
+
+GILDAS est en relation avec:
+--vit avec-->CHLOE :personne
+
+CEDRIC est en relation avec:
+--locataire-->1, RUE DE LA RUE :adresse
+--époux/épouse-->SEVERINE :personne
+--cousin/cousine-->KARL :personne
+
+SEVERINE est en relation avec:
+--époux/épouse-->CEDRIC :personne
+
+PEUGEOT 106 est en relation avec:
+--découvert à-->1, RUE DE LA RUE :adresse
+--propriétaire-->KARL :personne
+
+1, RUE DE LA RUE est en relation avec:
+--situé à-->STRASBOURG :ville
+--découvert à-->PEUGEOT 106 :objet
+--locataire-->CEDRIC :personne
+--propriétaire-->KARL :personne
+
+STRASBOURG est en relation avec:
+--situé à-->1, RUE DE LA RUE :adresse
+
+
+PRESS RETURN
+REd*/
+
+	/*//for (i = 0; i < 10; i++){ //0 à 9 donc 10 fois 
 		printf("%s est en relation avec:\n", tabe[1]);
 		affichelg(en_relation(r, tabe[1]),afficheArc);
 		printf("\n");
 	//}*/
+
+
+
+
+	/*//le test syuivant échoue pour ludovic et celine m'affiche 
+	<LUDOVIC> et <CELINE> ont les relations communes:
+la liste à afficher est nulleLa liste d'élements communs a une longueur de 0<CELINE> et <LUDOVIC> ont les relations communes:
+la liste à afficher est nulleLa liste d'élements communs a une longueur de 0
+PRESS RETURN, pourtant celine et ludovic ont une relation en communn KARL
+RETD*/
 
 	//test pour ludovic et celine
 	printf("<%s> et <%s> ont les relations communes:\n", tabe[1], tabe[2]); //1 sens
@@ -936,6 +990,8 @@ int main()
 	int long2=longueur(ch2);
 	printf("La liste d'élements communs a une longueur de %d",long2);
 	affichelg(ch2, afficheEntite);
+
+	
 
 	
 
