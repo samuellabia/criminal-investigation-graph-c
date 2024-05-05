@@ -22,11 +22,7 @@ bool est_lien_parente(rtype id) { return (FRERE <=id && id<=EPOUX); }
 bool est_lien_professionel(rtype id) { return (id==CHEF || id==COLLEGUE); }
 bool est_lien_connaissance(rtype id) { return (id >= AMI && id <= CONNAIT);}
 char* toStringRelation(rtype id) {
-
-
 }
-
-
 
 ////////////////////////////////////////
 // Exercice 2: Liste de pointeurs
@@ -78,7 +74,7 @@ listeg adjqueue(listeg lst, void *x)
 listeg suptete(listeg lst)
 {
 	if (lst==NULL){
-		exit(1);
+		return NULL;
 	}
 	listeg apres=lst->suiv; //NULL si lstn'a qu'un seul élément
 	free(lst->val);

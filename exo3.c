@@ -57,7 +57,7 @@ Entite creerEntite(char *s, etype e)
 	Entite nouv=(Entite)calloc(1,sizeof(struct s_entite) ); //
 	if (nouv==NULL){
 		fprintf(stderr,"erreur lors de la création de la nouvelle entité");
-		exit(1);
+		return NULL;
 	}
 
 	nouv->ident=e;
@@ -175,7 +175,7 @@ void adjEntite(Relations g, char *nom, etype t)
 			listeg noeud=(listeg)(calloc(1,sizeof(struct s_node)));
 			if (noeud==NULL){
 				fprintf(stderr,"Erreur lors de la création du noeud sans adjEntite");
-				exit(1);
+				return NULL;
 			}
 			noeud->val=s;
 			g->lsommets=adjtete(g->lsommets,(void*)noeud);

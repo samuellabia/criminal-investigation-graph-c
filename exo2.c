@@ -344,7 +344,6 @@ int compSommet(void *s, void *string)
     if (((Sommet)s)->x == NULL) {
 		fprintf(stderr,"Erreur : Pointeur s est nul.\n");
         return -1;
-        
     }
 
     if (((Sommet)s)->x->nom == NULL) {
@@ -398,27 +397,28 @@ void adjEntite(Relations g, char *nom, etype t)
 
 void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
 {
-    // Recherche des entités
-    listeg trouve1 = rech(g->lnoeuds, (void*) nom1, compSommet);
-    listeg trouve2 = rech(g->lnoeuds, (void*) nom2, compSommet);
+    // Recherche si les sommets existent dans le graphe
+    listeg trouveX = rech(g->lnoeuds, (void*) nom1, compSommet);
+    listeg trouveY = rech(g->lnoeuds, (void*) nom2, compSommet);
 
     // Si l'une des entités n'existe pas, on ne fait rien car les entités sont censées exister au moins
-    if(trouve1 == NULL || trouve2 == NULL){
+    if(trouveX == NULL || trouveY == NULL){
         return;
     }
 
     // Si les deux entités existent, on vérifie s'ils sont déjà liés par un arc
-    Sommet sommet1 = (Sommet)trouve1->val;
-    listeg arcsommet1 = sommet1->larcs;
+    Sommet sommetX = (Sommet)trouveX->val;
+    listeg arcsommetX = sommetX->larcs;
 
 
-	Sommet sommet2=(Sommet)trouve2->val;
-	listeg arcsommet2 = sommet2->larcs;
+	Sommet sommetY=(Sommet)trouveY->val;
+	listeg arcsommetY = sommetY->larcs;
 
 
 	//on recherche chacune des entités dansn l'autre
-    while(arcsommet1 != NULL){ //on parcourt la liste d'arcs de sommet1
-        Arc arcNom1 = (Arc)arcsommet1->val;
+    while(arcsommetX != NULL){ 
+		//on parcourt la liste d'arcs de X
+        Arc arcCourantX = (Arc)arcsommetX->val;
         if(strcmp(arcNom1->x->nom,nom2)==0){ //si son nom est égal au 
             // Si un arc existe déjà, on met à jour le type de la relation
             arcNom1->t = id;
@@ -432,7 +432,9 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     sommet1->larcs = adjtete(sommet1->larcs, newArcsommet1);
 
 
-	while(arcsommet2 != NULL){
+
+//on 
+	while(arcsommetY != NULL){
         Arc arcNom2 = (Arc)arcsommet2->val;
         if(strcmp(arcNom2->x->nom,nom1)==0){
             // Si un arc existe déjà, on met à jour le type de la relation
@@ -522,6 +524,10 @@ listeg en_relation(Relations g, char *x)
 
 //auxiliaire
 bool existeRelation(Relations g,char* x,char* y){
+	if (g==NULL){
+		fprintf(stderr,"Le graphe est vide!");
+		return false;
+	}
 
 	Sommet sommetX=trouveOuNULLSommet(g,x); //on cherche x et y 
 	Sommet sommetY=trouveOuNULLSommet(g,y);
@@ -572,6 +578,7 @@ listeg chemin2(Relations g, char *x, char *y)
     }
 	//on parcourt le sommets sans modifier la ref originale
 	struct s_node* nodeCourant=g->lnoeuds;
+
 	while(nodeCourant!=NULL){
 		//on ajoute les entités et entités avec val
 		Sommet sommetZ=(Sommet)nodeCourant->val;
@@ -581,7 +588,6 @@ listeg chemin2(Relations g, char *x, char *y)
 			fprintf(stderr,"Erreur dinitialisation de l'entité");
 			return NULL;
 		}
-		//on vérifie que l'entité est bien!= de x et de y
 
 		if (strcmp(entiteZ->nom,x)!=0 && strcmp(entiteZ->nom,y)!=0){ //z différent de x et de y
 			if(existeRelation(g,x,entiteZ->nom) && existeRelation(g,y,entiteZ->nom)){
@@ -846,25 +852,23 @@ void affiche_degre_relations(Relations r, char *x) {
     file = adjqueue(file, (void*)x);
     dejAffiche = adjqueue(dejAffiche, (void*)x);
 
-    int degre = 1;
+    
 	//int nbitérationsafficher=0;
     while (!estvide(file)) {
-
+		int degre = longueur(file);
 		printf("-- %d\n", degre);
 		
         listeg relations = en_relation(r, (char*)file->val); //on examine ses relations de chaque tete de file
-		//on commence ainsi par x
+		//on commence par x, qu el'on supprime
 
-		file=suptete(file); //on le supprime après avoir cherché ses relations
+		
 		
 		
 		
         for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
-			///file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
+			//file = suptete(file); on supprime chacun de ces éléments qu'on visite dans la file
             Arc relationcourante = (Arc)tmp->val;
             char *nomRelation = relationcourante->x->nom;
-
-			
 
             if (!est_present(dejAffiche, (void*)nomRelation, strcmp)) {
 				printf(" %s\n", nomRelation); //on affiche les relations à chaque niveau ici x
@@ -874,6 +878,7 @@ void affiche_degre_relations(Relations r, char *x) {
             }
         }
 		degre++;
+		file=suptete(file); //on le supprime après avoir cherché ses relations
     }
 	
 }
