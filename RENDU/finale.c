@@ -891,7 +891,7 @@ void affiche_degre_relations(Relations r, char *x) {
 
 int main()
 {
-	int i,j;
+	int i;//j;
 	Relations r; relationInit(&r);
 	// ajouter les entites de l'exemple
 	char *tabe[] = {"KARL","LUDOVIC","CELINE","CHLOE","GILDAS","CEDRIC","SEVERINE",
@@ -915,12 +915,20 @@ int main()
 	adjRelation(r, tabe[8], tabe[9], SITUE);
 
 	// explorer les relation
-	printf("%s est en relation avec:\n", tabe[1]);
-	affichelg(en_relation(r, tabe[0]),afficheArc);
-	printf("\n");
+
+
+	for (i = 0; i < 10; i++){ //0 à 9 donc 10 fois
+		printf("%s est en relation avec:\n", tabe[i]);
+		affichelg(en_relation(r, tabe[i]),afficheArc);
+		printf("\n");
+	}
+	
+
+	
+	
 
     
-	for (i = 0; i < 7; i++) for (j = i + 1; j < 10; j++)
+	/*for (i = 0; i < 7; i++) for (j = i + 1; j < 10; j++)
 	{
 		printf("<%s> et <%s> ont les relations communes:\n", tabe[i], tabe[j]);
 		listeg ch = chemin2(r, tabe[i], tabe[j]);
@@ -949,7 +957,7 @@ int main()
 		}
 		printf("\n");
 	}
-    affiche_degre_relations(r, tabe[3]);
+    affiche_degre_relations(r, tabe[3]);*/
 	relationFree(&r);
 	//affiche_degre_relations(r, tabe[3]);
 	printf("\nPRESS RETURN\n");
