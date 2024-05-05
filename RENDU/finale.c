@@ -474,6 +474,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 		return NULL;
 	}
 	else{
+		free(trouve);
 		return (Sommet)trouve->val;
 
 	}
