@@ -907,6 +907,7 @@ void affiche_degre_relations(Relations r, char *x) {
 
     //int degre = 1;
 	//int nbitérationsafficher=0;
+
     while (!estvide(file)) {
 		int degre=longueur(file);
 		printf("-- %d\n", degre);
@@ -919,7 +920,7 @@ void affiche_degre_relations(Relations r, char *x) {
 		
 		
         for (listeg tmp = relations; tmp != NULL; tmp = tmp->suiv) {
-			///file = suptete(file); //on supprime chacun de ces éléments qu'on visite dans la file
+			///file = suptete(file); on supprime chacun de ces éléments qu'on visite dans la file
             Arc relationcourante = (Arc)tmp->val;
             char *nomRelation = relationcourante->x->nom;
 
@@ -933,7 +934,6 @@ void affiche_degre_relations(Relations r, char *x) {
             }
         }
 		degre++;
-		
     }
 	
 	detruire(file);
@@ -999,7 +999,6 @@ int main()
 		}
 		printf("\n");
 	}*/
-
 	affiche_degre_relations(r, tabe[3]);
 
 	relationFree(&r);
