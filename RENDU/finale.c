@@ -914,8 +914,8 @@ int main()
 	adjRelation(r, tabe[7], tabe[8], DECOUVERT);
 	adjRelation(r, tabe[8], tabe[9], SITUE);
 
-	// explorer les relations
-	printf("%s est en relation avec:\n", tabe[0]);
+	// explorer les relation
+	printf("%s est en relation avec:\n", tabe[1]);
 	affichelg(en_relation(r, tabe[0]),afficheArc);
 	printf("\n");
 
