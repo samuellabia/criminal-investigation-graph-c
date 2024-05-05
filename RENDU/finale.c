@@ -592,7 +592,15 @@ listeg chemin2(Relations g, char *x, char *y)
 		//on passe au noeud suivant
 		nodeCourant=nodeCourant->suiv;
 	}
-	return resultat; //on renvoie la liste des entités
+	listeg tmp=resultat;
+	while(resultat!=NULL){
+		tmp=resultat;
+		resultat=resultat->suiv;
+	}
+
+	detruire(resultat);
+	return tmp;
+	
 }
 
 // 4.2 verifier un lien de parente
