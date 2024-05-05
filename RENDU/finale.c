@@ -924,11 +924,17 @@ int main()
 	//test pour ludovic et celine
 	printf("<%s> et <%s> ont les relations communes:\n", tabe[1], tabe[2]); //1 sens
 	listeg ch1 = chemin2(r, tabe[1], tabe[2]);
+
+	//test de la longueur de ch1
+	int long1=longueur(ch1);
+	printf("La liste d'élements communs a une longueur de %d",long1);
 	affichelg(ch1, afficheEntite);
 	
 
 	printf("<%s> et <%s> ont les relations communes:\n", tabe[2], tabe[1]); //Autre sens
 	listeg ch2 = chemin2(r, tabe[2], tabe[1]);
+	int long2=longueur(ch2);
+	printf("La liste d'élements communs a une longueur de %d",long2);
 	affichelg(ch2, afficheEntite);
 
 	
