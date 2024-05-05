@@ -273,7 +273,6 @@ void relationFree(Relations *g){
             Arc arc = (Arc)arcCourant->val; //on
 			free(arc);
             arcCourant = suptete(arcCourant);
-            
         }
 		free(sommet->x); //on libère la mémoire de l'entité du sommet aussi
         free(sommet);
@@ -476,9 +475,7 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 	else{
 		free(trouve);
 		return (Sommet)trouve->val;
-
 	}
-	free(trouve);
 }
 
 Arc trouveOuNULLArc(Relations g,char* x, char*y){
@@ -543,7 +540,6 @@ bool existeRelation(Relations g,char* x,char* y){
 	detruire(xdansY);
 	detruire(ydansX);
 	return true;
-	
 }
 
 
