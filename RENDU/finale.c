@@ -382,7 +382,6 @@ void adjEntite(Relations g, char *nom, etype t)
 			Sommet s=nouvSommet(e); //l'entité est rattachée au sommet
 			g->lnoeuds=adjtete(g->lnoeuds,(void*)s);
 		}
-	
 }
 
 // PRE CONDITION: id doit �tre coh�rent avec les types des sommets correspondants � x et y
@@ -436,13 +435,14 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
         arcsommet2 = arcsommet2->suiv; //on passe au suivant dans la liste d'arc
     }
 
-    // Si aucun arc n'existe, on en crée un nouveau
+    // Si aucun arc n'existe, on en crée un nouveaus
     Arc newArcsommet2 = nouvArc(sommet1->x, id);
     sommet2->larcs = adjtete(sommet2->larcs, newArcsommet2);
 
 	//on libère la mémoire
 	free(trouve1);
 	free(trouve2);
+
 }
 
 ////////////////////////////////////////
@@ -592,15 +592,15 @@ listeg chemin2(Relations g, char *x, char *y)
 		//on passe au noeud suivant
 		nodeCourant=nodeCourant->suiv;
 	}
-	listeg tmp=resultat;
+	/*listeg tmp=resultat;
 	while(resultat!=NULL){
 		tmp=resultat;
 		resultat=resultat->suiv;
 	}
 
 	detruire(resultat);
-	return tmp;
-	
+	return tmp;*/
+	return resultat;
 }
 
 // 4.2 verifier un lien de parente
@@ -679,7 +679,7 @@ bool se_connaissent(Relations g, char *x, char *y){
 			//on avance
 			tmpCommun=tmpCommun->suiv;
 		}
-		
+		detruire(communs);
 		return false;
 	}
 }
@@ -721,7 +721,9 @@ bool se_connaissent_proba(Relations g, char *x, char *y)
 			}
 		tmpCommuns=tmpCommuns->suiv;
     }
+	detruire(communs);
 }
+
 return connaissent_proba;
 }
 
