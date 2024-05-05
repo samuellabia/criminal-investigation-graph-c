@@ -826,6 +826,7 @@ void afficheArc(void *x)
 // Exercice 6: Parcours
 
 /*listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //rechercher un void dans ma listedejaVU avec ma file pour le parcours du graphe
+/*listeg rech_str(listeg lst,void* x,int(*cmp)(const char*,const char*)){ //rechercher un void dans ma listedejaVU avec ma file pour le parcours du graphe
 	listeg resultat=listegnouv();
 	listeg tmp=lst;
     while(tmp){
@@ -836,6 +837,7 @@ void afficheArc(void *x)
         tmp=tmp->suiv;
     }
     return resultat;
+}*/
 }*/
 
 int est_present(listeg lst, void* x, int(*cmp)(const char*, const char*)) {
@@ -848,6 +850,56 @@ int est_present(listeg lst, void* x, int(*cmp)(const char*, const char*)) {
     }
     return 0;
 }
+
+/*
+void affiche_degre_relations(Relations r, char *x) {
+    if (r == NULL || r->lnoeuds == NULL) {
+        fprintf(stderr, "Le graphe est vide.\n");
+        return;
+    }
+
+    Sommet sommetX = trouveOuNULLSommet(r, x);
+    if (sommetX == NULL) {
+        fprintf(stderr, "L'entité %s n'existe pas dans le graphe.\n", x);
+        return;
+    }
+
+    printf("%s\n", x);
+
+    // Liste pour stocker les entités déjà visitées
+    listeg visites = listegnouv();
+    visites = adjtete(visites, sommetX);
+
+    // Fonction récursive pour parcourir les relations avec chaque entité
+    void parcoursRelations(Sommet s, int niveau) {
+        listeg arcs = s->larcs;
+        while (arcs != NULL) {
+            Arc arc = tete(arcs);
+            Entite entiteLiee = arc->x;
+
+            // Affichage du niveau de relation
+            printf("-- %d\n", niveau);
+
+            // Affichage du nom de l'entité liée
+            printf("%s\n", entiteLiee->nom);
+
+            // Si l'entité n'a pas déjà été visitée, continuer la recherche récursive
+            if (!rech(visites, entiteLiee, compEntite)) {
+                visites = adjtete(visites, entiteLiee);
+                parcoursRelations(trouveOuNULLSommet(r, entiteLiee->nom), niveau + 1);
+            }
+
+            arcs = suptete(arcs);
+        }
+    }
+
+    // Appel initial de la fonction récursive
+    parcoursRelations(sommetX, 1);
+
+    // Libération de la mémoire utilisée par la liste des visites
+    detruire(visites);
+}*/
+
 
 /*
 void affiche_degre_relations(Relations r, char *x) {
@@ -921,6 +973,7 @@ void affiche_degre_relations(Relations r, char *x) {
     dejAffiche = adjqueue(dejAffiche, (void*)x);
 
     //int degre = 1;
+    //int degre = 1;
 	//int nbitérationsafficher=0;
 	
 		
@@ -951,12 +1004,14 @@ void affiche_degre_relations(Relations r, char *x) {
 		degre++;
 		file=suptete(file); //on le supprime après avoir cherché ses relation
     }
+	
 	detruire(file);
 	detruire(dejAffiche);
 }
 
 int main()
 {
+	int i; //j;
 	int i; //j;
 	Relations r; relationInit(&r);
 	// ajouter les entites de l'exemple
@@ -1001,13 +1056,16 @@ int main()
 			tabe[i], tabe[j], ont_lien_parente(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 	}
 	printf("\n");
+	printf("\n");
 	for (i = 0; i < 7; i++)
 	{
 		for (j = i + 1; j < 7; j++)
 		{
 			printf("<%s> et <%s> se connaissent: %s\n",
+			printf("<%s> et <%s> se connaissent: %s\n",
 				tabe[i], tabe[j], se_connaissent(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 			printf("<%s> et <%s> se connaissent tres probablement: %s\n",
+				tabe[i], tabe[j], se_connaissent_proba(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 				tabe[i], tabe[j], se_connaissent_proba(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 			printf("<%s> et <%s> se connaissent peut etre: %s\n",
 				tabe[i], tabe[j], se_connaissent_peutetre(r, tabe[i], tabe[j]) ? "vrai" : "faux");
