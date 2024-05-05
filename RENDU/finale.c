@@ -936,9 +936,8 @@ void affiche_degre_relations(Relations r, char *x) {
 		degre++;
 		file=suptete(file); //on le supprime après avoir cherché ses relation
     }
-	
 	detruire(file);
-	detruire(dejAffiche);
+	(dejAffiche);
 }
 
 int main()
