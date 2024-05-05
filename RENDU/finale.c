@@ -914,15 +914,23 @@ int main()
 	adjRelation(r, tabe[7], tabe[8], DECOUVERT);
 	adjRelation(r, tabe[8], tabe[9], SITUE);
 
-	
-	for (i = 0; i < 10; i++){ //0 à 9 donc 10 fois
-		printf("%s est en relation avec:\n", tabe[i]);
-		affichelg(en_relation(r, tabe[i]),afficheArc);
+
+	/*//for (i = 0; i < 10; i++){ //0 à 9 donc 10 fois TEST REUSSI
+		printf("%s est en relation avec:\n", tabe[1]);
+		affichelg(en_relation(r, tabe[1]),afficheArc);
 		printf("\n");
-	}
+	//}*/
+
+	//test pour ludovic et celine
+	printf("<%s> et <%s> ont les relations communes:\n", tabe[1], tabe[2]); //1 sens
+	listeg ch1 = chemin2(r, tabe[1], tabe[2]);
+	affichelg(ch1, afficheEntite);
 	
 
-	
+	printf("<%s> et <%s> ont les relations communes:\n", tabe[2], tabe[1]); //Autre sens
+	listeg ch2 = chemin2(r, tabe[2], tabe[1]);
+	affichelg(ch2, afficheEntite);
+
 	
 
     
