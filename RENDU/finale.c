@@ -439,6 +439,10 @@ void adjRelation(Relations g, char *nom1, char *nom2, rtype id)
     // Si aucun arc n'existe, on en crée un nouveau
     Arc newArcsommet2 = nouvArc(sommet1->x, id);
     sommet2->larcs = adjtete(sommet2->larcs, newArcsommet2);
+
+	//on libère la mémoire
+	free(trouve1);
+	free(trouve2);
 }
 
 ////////////////////////////////////////
