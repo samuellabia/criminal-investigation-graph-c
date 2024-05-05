@@ -871,7 +871,8 @@ void affiche_degre_relations(Relations r, char *x) {
         }
 		degre++;
     }
-	
+	detruire(file);
+	detruire(dejAffiche);
 }
 
 int main()
