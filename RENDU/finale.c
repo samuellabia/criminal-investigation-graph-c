@@ -493,7 +493,7 @@ Arc trouveOuNULLArc(Relations g,char* x, char*y){
 		fprintf(stderr,"y n'est pas un arc de x");
 		return NULL;
 	}
-
+	//free(sommetX);
 	return (Arc)trouveY->val;
 }
 
