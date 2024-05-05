@@ -473,8 +473,9 @@ Sommet trouveOuNULLSommet(Relations g, char* x) {
 		return NULL;
 	}
 	else{
-		free(trouve);
-		return (Sommet)trouve->val;
+		Sommet sommet = (Sommet)trouve->val;
+        free(trouve); // Libérer la mémoire allouée pour trouve
+        return sommet;
 	}
 }
 
@@ -870,7 +871,6 @@ void affiche_degre_relations(Relations r, char *x) {
     }
 	
 }
-
 
 int main()
 {
