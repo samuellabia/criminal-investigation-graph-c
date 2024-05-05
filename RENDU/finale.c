@@ -538,6 +538,8 @@ bool existeRelation(Relations g,char* x,char* y){
         //fprintf(stderr,"L'entité %s n'est pas trouvée dans un arc de %s.\n", y, x);
         return false;
     }
+	//free(ydansX); et
+	//free(ydansX);
 	detruire(xdansY);
 	detruire(ydansX);
 	return true;
