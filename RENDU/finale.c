@@ -914,7 +914,7 @@ int main()
 	adjRelation(r, tabe[8], tabe[9], SITUE);
 
 	// explorer les relations
-	printf("%s est en relation avec:\n", tabe[0]);
+	/*printf("%s est en relation avec:\n", tabe[0]);
 	affichelg(en_relation(r, tabe[0]),afficheArc);
 	printf("\n");
 
@@ -926,15 +926,15 @@ int main()
 		printf("\n");
 		detruire(ch);
 	}
-	printf("\n\n");
+	printf("\n\n");*/
 
-	/*for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
+	for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
 	{
 		printf("<%s> et <%s> ont lien de parente: %s\n",
 			tabe[i], tabe[j], ont_lien_parente(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 	}
 	printf("\n");
-	for (i = 0; i < 7; i++)
+	/*for (i = 0; i < 7; i++)
 	{
 		for (j = i + 1; j < 7; j++)
 		{
