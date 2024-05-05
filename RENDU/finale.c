@@ -928,21 +928,21 @@ int main()
 	}
 	printf("\n\n");*/
 
-	for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
+	/*for (i = 0; i < 10; i++) for (j = i + 1; j < 10; j++)
 	{
 		printf("<%s> et <%s> ont lien de parente: %s\n",
 			tabe[i], tabe[j], ont_lien_parente(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 	}
-	printf("\n");
+	printf("\n");*/
 	for (i = 0; i < 7; i++)
 	{
 		for (j = i + 1; j < 7; j++)
 		{
 			printf("<%s> et <%s> se connaissent: %s\n",
 				tabe[i], tabe[j], se_connaissent(r, tabe[i], tabe[j]) ? "vrai" : "faux");
-			/*printf("<%s> et <%s> se connaissent tres probablement: %s\n",
+			printf("<%s> et <%s> se connaissent tres probablement: %s\n",
 				tabe[i], tabe[j], se_connaissent_proba(r, tabe[i], tabe[j]) ? "vrai" : "faux");
-			printf("<%s> et <%s> se connaissent peut etre: %s\n",
+			/*printf("<%s> et <%s> se connaissent peut etre: %s\n",
 				tabe[i], tabe[j], se_connaissent_peutetre(r, tabe[i], tabe[j]) ? "vrai" : "faux");
 		*/}
 		printf("\n");
