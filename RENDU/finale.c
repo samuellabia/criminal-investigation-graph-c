@@ -557,6 +557,11 @@ listeg chemin2(Relations g, char *x, char *y)
 		return NULL;
 		
 	}
+	if  (existeRelation(g,x,y)){
+		//si x et y sont deja en relation alors pas la peine d'aller plus loin car ils n'ont pas de relation commune
+        return NULL;
+    }
+
 	listeg resultat=listegnouv(); //contiendra les entités z ayant une relation avec x et y
 	//trouver x et y
 	Sommet sommetX=trouveOuNULLSommet(g,x);
